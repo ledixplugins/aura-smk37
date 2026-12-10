@@ -47,7 +47,7 @@ jobs:
           gh release create "v$V" build/AURA-Synth-SMK37-Pro.fwsc build/Instalar-AURA-Synth-SMK37.html \
             build/Editor-AURA-Synth-SMK37.html build/SHA256SUMS --target "$GITHUB_SHA" \
             --title "AURA Synth $V para o SMK-37 Pro" --notes-file NOVIDADES.md
-      - name: Páginas (o Pages serve a raiz do main: index.html é o instalador e editor.html o editor)
+      - name: Páginas na raiz do main (index.html instalador, editor.html editor)
         run: |
           cp site/index.html index.html; cp site/editor.html editor.html; touch .nojekyll
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
