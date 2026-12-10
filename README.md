@@ -5,11 +5,11 @@ no fone e toca, sem computador. Firmware livre (GPL-3.0), feito sobre o [Dinghy]
 Felucca e o SLOOP, com a camada do SMK-37 de genkigenki.
 
 *The AURA Synth bass synthesizer inside the M-Vave SMK-37 Pro. Free firmware (GPL-3.0) built on Dinghy, Felucca and
-SLOOP. Install and edit it from Chrome or Edge over USB: https://ledixplugins.github.io/aura-smk37/*
+SLOOP. Install and edit it from Chrome or Edge over USB: https://ledixplugins.com.br/aura-smk37/*
 
 ## Instalar
 
-1. Abra **https://ledixplugins.github.io/aura-smk37/** no Google Chrome ou no Edge do computador.
+1. Abra **https://ledixplugins.com.br/aura-smk37/** no Google Chrome ou no Edge do computador.
 2. Ligue o teclado pelo cabo USB de dados e feche o app do AURA, DAWs e o atualizador da M-Vave.
 3. Clique em **Conectar ao teclado**, faça o backup se quiser, marque as duas confirmações e clique em **Instalar**.
 
@@ -18,7 +18,7 @@ Voltar ao som de fábrica: o atualizador oficial da M-Vave com o arquivo do SMK-
 
 ## Editar
 
-**https://ledixplugins.github.io/aura-smk37/editor.html**: todos os parâmetros do som com knobs, os presets de fábrica,
+**https://ledixplugins.com.br/aura-smk37/editor.html**: todos os parâmetros do som com knobs, os presets de fábrica,
 os 16 presets do usuário (guardar, carregar, apagar, exportar e importar), canal MIDI, teclado de teste, atualização e
 backup.
 
