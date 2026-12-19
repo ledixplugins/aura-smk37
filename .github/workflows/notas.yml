@@ -1,0 +1,24 @@
+# Atualiza o texto da Release da versão em VERSION com o NOVIDADES.md (sem recompilar nada).
+name: notas
+on:
+  push:
+    branches: [main]
+    paths: [NOVIDADES.md]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  notas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Texto da Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat VERSION)
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release edit "v$V" --notes-file NOVIDADES.md
+          else
+            echo "v$V ainda não existe: o texto sai quando a build publicar"
+          fi
