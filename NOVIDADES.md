@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/ledixplugins/aura-smk37/main/assets/logo.png" width="96" alt="AURA Synth">
-
 # AURA Synth
 ### para o M-Vave SMK-37 Pro
 
