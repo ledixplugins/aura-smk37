@@ -9,6 +9,8 @@
 
 <br>
 
+## [🌐 ABRIR A PÁGINA DO AURA SYNTH (instala pelo navegador)](https://ledixplugins.com.br/firmware/aura-synth/)
+
 ## [⬇️ BAIXAR O INSTALADOR](https://github.com/ledixplugins/aura-smk37/releases/download/v1.2/Instalar-AURA-Synth-SMK37.html)
 ## [🎛️ BAIXAR O EDITOR](https://github.com/ledixplugins/aura-smk37/releases/download/v1.2/Editor-AURA-Synth-SMK37.html)
 
