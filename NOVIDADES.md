@@ -1,30 +1,47 @@
-# AURA Synth para o M-Vave SMK-37 Pro
+<div align="center">
 
-**Ledix Plugins** · firmware livre (GPL-3.0) · *The AURA Synth bass synthesizer inside the M-Vave SMK-37 Pro.*
+<img src="https://raw.githubusercontent.com/ledixplugins/aura-smk37/main/assets/logo.png" width="96" alt="AURA Synth">
 
-O sintetizador de baixo AURA Synth dentro do teclado: ligue na caixa ou no fone e toque, sem computador no palco.
+# AURA Synth
+### para o M-Vave SMK-37 Pro
 
-## Como instalar
+**O sintetizador de baixo dentro do teclado. Ligue na caixa ou no fone e toque, sem computador no palco.**
 
-1. Baixe **Instalar-AURA-Synth-SMK37.html** aqui embaixo, em *Assets*, e abra o arquivo no **Google Chrome** ou no **Edge**, num computador.
-2. Ligue o SMK-37 Pro pelo **cabo USB de dados** (o Bluetooth não instala). Feche DAWs e o atualizador da M-Vave.
-3. Clique em **Conectar ao teclado**, faça o **backup** do que está no teclado, marque as duas confirmações e clique em **Instalar**.
-4. Leva uns 2 minutos. Não tire o cabo nem feche a página até aparecer *Pronto*. O teclado reinicia com a abertura do AURA.
+<img src="https://raw.githubusercontent.com/ledixplugins/aura-smk37/main/docs/card.png" width="320" alt="Tela do AURA Synth no SMK-37 Pro">
 
-## Como editar os sons
+<br>
 
-Abra **Editor-AURA-Synth-SMK37.html** (em *Assets*) no Chrome ou no Edge, com o teclado ligado pelo cabo. Ele mostra todos os parâmetros do som com knobs, os presets de fábrica, os 16 presets do usuário (guardar, carregar, apagar, exportar e importar), canal MIDI, teclado de teste, atualização e backup.
+## [⬇️ BAIXAR O INSTALADOR](https://github.com/ledixplugins/aura-smk37/releases/download/v1.2/Instalar-AURA-Synth-SMK37.html)
+## [🎛️ BAIXAR O EDITOR](https://github.com/ledixplugins/aura-smk37/releases/download/v1.2/Editor-AURA-Synth-SMK37.html)
+
+*Depois de baixar, abra o arquivo no **Google Chrome** ou no **Edge**, num computador.*
+
+**Grátis · Firmware livre (GPL-3.0) · Ledix Plugins**
+
+</div>
+
+---
+
+## Instalar em 4 passos
+
+| | |
+|---|---|
+| **1** | Abra o **instalador** (botão acima) no Chrome ou no Edge. |
+| **2** | Ligue o SMK-37 Pro pelo **cabo USB de dados** (o Bluetooth não instala). Feche DAWs e o atualizador da M-Vave. |
+| **3** | Clique em **Conectar ao teclado**, faça o **backup**, marque as duas confirmações e clique em **Instalar**. |
+| **4** | Leva uns 2 minutos. Não tire o cabo nem feche a página até aparecer *Pronto*. O teclado reinicia com a abertura do AURA. |
 
 ## O que vem nesta versão
 
 - **36 presets de fábrica** em 3 bancos e **16 presets do usuário** no banco USER. Segure **BT** e bata num pad para guardar o som que está tocando.
 - Três osciladores, sub, filtro ladder, envelopes, glide, LFO, drive e chorus.
-- Instalador em 4 passos, com backup, e editor no navegador.
-- Backup e restauração dos ajustes e dos presets do usuário.
+- **Editor no navegador** com todos os parâmetros do som em knobs, presets de fábrica e do usuário (guardar, carregar, apagar, exportar e importar), canal MIDI e teclado de teste.
+- **Backup e restauração** dos ajustes e dos presets do usuário.
 
 ## Antes de instalar
 
-- O AURA Synth **substitui o firmware de fábrica**. A primeira inicialização apaga os ajustes do firmware original. Instalar um firmware alternativo é por sua conta e risco. **Faça o backup antes.**
+> O AURA Synth **substitui o firmware de fábrica**. A primeira inicialização apaga os ajustes do firmware original. Instalar um firmware alternativo é por sua conta e risco. **Faça o backup antes.**
+
 - **Voltar ao original:** use o atualizador oficial da M-Vave com o arquivo do SMK-37 Pro.
 - **Se travar:** segure **OCTAVE −** ao ligar para abrir o modo de resgate por USB e instale de novo.
 
@@ -32,13 +49,17 @@ Abra **Editor-AURA-Synth-SMK37.html** (em *Assets*) no Chrome ou no Edge, com o 
 
 | Arquivo | Para quê |
 |---|---|
-| `Instalar-AURA-Synth-SMK37.html` | instalar no teclado (abre no Chrome ou Edge) |
+| `Instalar-AURA-Synth-SMK37.html` | instalar no teclado |
 | `Editor-AURA-Synth-SMK37.html` | editar os sons pelo computador |
-| `AURA-Synth-SMK37-Pro.fwsc` | o pacote do firmware, usado pelo instalador e pelo The Firmware Hub |
+| `AURA-Synth-SMK37-Pro.fwsc` | o pacote do firmware (usado pelo instalador e pelo The Firmware Hub) |
 | `SHA256SUMS` | somas para conferir os arquivos |
 
-## Licença e créditos
+---
 
-Software livre, GPL-3.0, com o código-fonte aberto neste repositório. Feito sobre o Dinghy, o Felucca e o SLOOP, com a camada do SMK-37 de genkigenki. M-Vave e SMK-37 são marcas dos seus donos; não há afiliação.
+<div align="center">
 
 **Ledix Plugins** · [ledixplugins.com.br](https://ledixplugins.com.br) · © 2026 Thiago R. Galvão
+
+<sub>Software livre, GPL-3.0, código-fonte aberto neste repositório. Feito sobre o Dinghy, o Felucca e o SLOOP, com a camada do SMK-37 de genkigenki. M-Vave e SMK-37 são marcas dos seus donos; não há afiliação.</sub>
+
+</div>
