@@ -1,20 +1,22 @@
 {
-  "what": "The AURA Synth bass synthesizer inside the SMK-37 Pro: 36 factory presets, 16 user presets, three oscillators, sub, ladder filter, envelopes, glide, LFO, drive and chorus. Plays from the keys with no computer. A web editor sets every parameter over USB.",
+  "what": "AURA Keys turns the SMK-37 Pro into a synth: 28 factory sounds, three oscillators, ladder filter, arpeggiator and sequencer. Free. Plays from the keys with no computer. Web editor and a test keyboard in the browser.",
+  "displayname": "AURA Keys",
   "author": "Thiago R. Galvão (Ledix Plugins)",
   "kinds": [
     "synth"
   ],
   "image": "docs/card.png",
   "color": "#FFAB2E",
+  "play": "https://ledixplugins.com.br/firmware/aura-keys/teste/",
+  "editor": "https://ledixplugins.com.br/firmware/aura-keys/editor/",
   "smk37": {
-    "what": "The AURA Synth bass synthesizer inside the SMK-37 Pro: 36 factory presets, 16 user presets, three oscillators, sub, ladder filter, envelopes, glide, LFO, drive and chorus. Plays from the keys with no computer. A web editor sets every parameter over USB.",
+    "what": "AURA Keys turns the SMK-37 Pro into a synth: 28 factory sounds, three oscillators, ladder filter, arpeggiator and sequencer. Free. Plays from the keys with no computer. Web editor and a test keyboard in the browser.",
     "image": "docs/card.png",
-    "guide": "https://ledixplugins.com.br/firmware/aura-synth/",
-    "install": "https://ledixplugins.com.br/firmware/aura-synth/instalador/"
+    "guide": "https://ledixplugins.com.br/firmware/aura-keys/",
+    "install": "https://ledixplugins.com.br/firmware/aura-keys/instalador/"
   },
   "verify": "hub-78a87174",
   "devices": [
     "m-vave-smk-37-pro"
-  ],
-  "editor": "https://ledixplugins.com.br/firmware/aura-synth/editor/"
+  ]
 }
