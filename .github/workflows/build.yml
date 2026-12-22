@@ -24,7 +24,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG is already published"; exit 0; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file RELEASE_NOTES.md; echo "$TAG is already published: only its text was updated"; exit 0
+          fi
           mkdir out
           curl -fsSL -o out/AURA-Keys-SMK37-Pro.fwsc "https://github.com/ledixplugins/Synth/releases/download/$FROM_RELEASE/$FROM_FILE"
           echo "$SHA256  out/AURA-Keys-SMK37-Pro.fwsc" | sha256sum -c -

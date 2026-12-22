@@ -1,15 +1,16 @@
-**AURA Keys** turns the M-Vave SMK-37 Pro into a synthesizer. It replaces AURA Synth 1.2 in this repository.
+## [Install AURA Keys from your browser](https://ledixplugins.com.br/firmware/aura-keys/instalador/)
 
-- 28 ready-to-play sounds, from deep subs and basses to lead and arp
-- Three oscillators, ladder filter, two envelopes, mono or poly
+Use Chrome or Edge on a computer, with the keyboard connected by USB. It takes about 2 minutes. **Back up your presets first:** installing erases the settings and presets on the keyboard. You can go back to the factory firmware with the official M-Vave updater.
+
+[Try it in the browser](https://ledixplugins.com.br/firmware/aura-keys/en/teste/) · [Hear the 28 sounds](https://ledixplugins.com.br/firmware/aura-keys/en/timbres/) · [Manual](https://ledixplugins.com.br/firmware/aura-keys/en/manual/) · [Cheat sheet](https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/) · [Editor](https://ledixplugins.com.br/firmware/aura-keys/editor/)
+
+**AURA Keys** turns the M-Vave SMK-37 Pro into a synthesizer:
+
+- 28 ready-to-play sounds, from deep subs and basses to lead, pad and arp
+- Three oscillators, ladder filter, two envelopes, mono or up to 12-voice poly
 - Effects, arpeggiator and 64-step sequencer
 - Plays with no computer. Free, GPL-3.0
 
-**Try it first:** https://ledixplugins.com.br/firmware/aura-keys/en/teste/
-**Install (Chrome or Edge, USB cable):** https://ledixplugins.com.br/firmware/aura-keys/instalador/
-**Listen to every sound:** https://ledixplugins.com.br/firmware/aura-keys/en/timbres/
-**Manual:** https://ledixplugins.com.br/firmware/aura-keys/en/manual/
+It replaces AURA Synth 1.2 in this repository.
 
-Back up your presets before installing: the settings and presets on the keyboard are erased. You can go back to the factory firmware with the official M-Vave updater.
-
-The complete source code of this build is in `AURA-Keys-source.tar.gz`.
+**Credits:** AURA Keys is based on [FMini-1](https://github.com/ruppert/fmini-1) by Guilherme Ruppert, which is built on Felucca by Leo Kuroshita (Hügelton Instruments), both GPL-3.0. See [CREDITS.md](https://github.com/ledixplugins/aura-smk37/blob/main/CREDITS.md). The complete source code of this build is in `AURA-Keys-source.tar.gz`.

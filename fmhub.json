@@ -1,5 +1,5 @@
 {
-  "what": "A stage synth for the SMK-37 Pro: three oscillators, ladder filter, two envelopes, mono or up to 12-voice poly, effects, arpeggiator and 64-step sequencer. 28 ready-to-play sounds, from deep subs and basses to lead and arp. Plays with no computer. Web installer, editor and virtual keyboard.",
+  "what": "A stage synth for the SMK-37 Pro, based on FMini-1: three oscillators, ladder filter, mono or up to 12-voice poly, effects, arpeggiator and 64-step sequencer. 28 ready-to-play sounds, from deep subs and basses to lead and arp. No computer needed. Web installer, editor and virtual keyboard.",
   "displayname": "AURA Keys",
   "author": "Thiago R. Galvão (Ledix Plugins)",
   "kinds": [
