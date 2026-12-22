@@ -27,12 +27,12 @@ instalador: https://ledixplugins.com.br/firmware/aura-keys/
 
 ## Source code
 
-The complete source of AURA Keys is attached to its
-[release](https://github.com/ledixplugins/aura-smk37/releases/latest) as `AURA-Keys-source.tar.gz`, and is developed in
-[ledixplugins/Synth](https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37). The files in this repository
-are the source of the earlier AURA Synth 1.2.
+The source of AURA Keys is in
+[ledixplugins/Synth](https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37). The files and the release in
+this repository are still the earlier firmware, AURA Synth 1.2: to get AURA Keys, use the installer above.
 
 ## License
 
-GPL-3.0-only. See `LICENSE`, and the `LICENSING.md` and `CREDITS.md` inside the source archive for the projects it is
-built on. AURA Keys © 2026 Ledix Plugins.
+GPL-3.0-only. See `LICENSE`, and
+[LICENSING.md](https://github.com/ledixplugins/Synth/blob/comercial/aura-synth-smk37/LICENSING.md) and
+[CREDITS.md](https://github.com/ledixplugins/Synth/blob/comercial/aura-synth-smk37/CREDITS.md) for the projects it is built on. AURA Keys © 2026 Ledix Plugins.
