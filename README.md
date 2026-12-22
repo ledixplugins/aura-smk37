@@ -21,6 +21,7 @@ Free firmware by Ledix Plugins that turns the M-Vave SMK-37 Pro into a synthesiz
 - Arpeggiator and 64-step sequencer
 - Five banks of favourite presets for the stage
 - AURA PAD bank: 19 endless pads; a key starts its tone, the same key stops it
+- DRUM KIT bank: two drum kits on the 16 pads while the keys play your sound
 
 ## How to install
 
