@@ -34,4 +34,4 @@ jobs:
             aura-synth-smk37 .github/workflows/aura-synth-smk37.yml
           (cd out && sha256sum AURA-Keys-SMK37-Pro.fwsc AURA-Keys-source.tar.gz > SHA256SUMS)
           gh release create "$TAG" out/AURA-Keys-SMK37-Pro.fwsc out/AURA-Keys-source.tar.gz out/SHA256SUMS \
-            --target "$GITHUB_SHA" --latest --title "AURA Keys for the SMK-37 Pro" --notes-file NOVIDADES.md
+            --target "$GITHUB_SHA" --latest --title "AURA Keys for the SMK-37 Pro" --notes-file RELEASE_NOTES.md
