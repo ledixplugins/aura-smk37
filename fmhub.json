@@ -1,22 +1,20 @@
 {
-  "what": "AURA Keys turns the SMK-37 Pro into a synth: 28 factory sounds, three oscillators, ladder filter, arpeggiator and sequencer. Free. Plays from the keys with no computer. Web editor and a test keyboard in the browser.",
+  "what": "A stage synth for the SMK-37 Pro: three oscillators, ladder filter, two envelopes, mono or up to 12-voice poly, effects, arpeggiator and 64-step sequencer. 28 ready-to-play sounds, from deep subs and basses to lead and arp. Plays with no computer. Web installer, editor and virtual keyboard.",
   "displayname": "AURA Keys",
   "author": "Thiago R. Galvão (Ledix Plugins)",
   "kinds": [
     "synth"
   ],
-  "image": "docs/card.png",
-  "color": "#FFAB2E",
-  "play": "https://ledixplugins.com.br/firmware/aura-keys/teste/",
-  "editor": "https://ledixplugins.com.br/firmware/aura-keys/editor/",
-  "smk37": {
-    "what": "AURA Keys turns the SMK-37 Pro into a synth: 28 factory sounds, three oscillators, ladder filter, arpeggiator and sequencer. Free. Plays from the keys with no computer. Web editor and a test keyboard in the browser.",
-    "image": "docs/card.png",
-    "guide": "https://ledixplugins.com.br/firmware/aura-keys/",
-    "install": "https://ledixplugins.com.br/firmware/aura-keys/instalador/"
-  },
-  "verify": "hub-78a87174",
   "devices": [
     "m-vave-smk-37-pro"
-  ]
+  ],
+  "play": "https://ledixplugins.com.br/firmware/aura-keys/en/teste/",
+  "editor": "https://ledixplugins.com.br/firmware/aura-keys/editor/",
+  "image": "docs/card.png",
+  "color": "#FFAB2E",
+  "smk37": {
+    "install": "https://ledixplugins.com.br/firmware/aura-keys/instalador/",
+    "guide": "https://ledixplugins.com.br/firmware/aura-keys/en/manual/"
+  },
+  "verify": "hub-78a87174"
 }
