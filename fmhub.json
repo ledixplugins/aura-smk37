@@ -14,6 +14,8 @@
   "cheat": "https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/",
   "image": "docs/card.png",
   "color": "#FFAB2E",
+  "install": "https://ledixplugins.com.br/firmware/aura-keys/instalador/",
+  "guide": "https://ledixplugins.com.br/firmware/aura-keys/en/manual/",
   "smk37": {
     "install": "https://ledixplugins.com.br/firmware/aura-keys/instalador/",
     "guide": "https://ledixplugins.com.br/firmware/aura-keys/en/manual/"
