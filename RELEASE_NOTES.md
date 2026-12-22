@@ -9,6 +9,7 @@ Use Chrome or Edge on a computer, with the keyboard connected by USB. It takes a
 - 28 ready-to-play sounds, from deep subs and basses to lead, pad and arp
 - Three oscillators, ladder filter, two envelopes, mono or up to 12-voice poly
 - Effects, arpeggiator and 64-step sequencer
+- AURA PAD bank: 19 endless pads, one key sets the tone
 - Plays with no computer. Free, GPL-3.0
 
 It replaces AURA Synth 1.2 in this repository.

@@ -11,21 +11,24 @@ env:
   TAG: v2.6.8
   FROM_RELEASE: aura-keys-v2.6.8
   FROM_FILE: aura-keys-2.6.8-smk37.fwsc
-  SHA256: 52982e9ab46506c9820d27bc553b0351e7a4033633a6549d23be2d55ff0faed5
-  SOURCE: 2f6af95d5ba2c645016b3f45d1a557269de81bb1
+  SHA256: b8145e47001cda6e1e6aa96b82564462ae03418984ac7feef8109f7cd628a8dd
+  SOURCE: 599f2f6ae58d7d2170a47a406c297e4ff9c4dbe0
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Publish (once per TAG)
+      - name: Publish (the files are replaced when SHA256 names another build)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
+          HAVE=no
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --notes-file RELEASE_NOTES.md; echo "$TAG is already published: only its text was updated"; exit 0
+            HAVE=yes
+            gh release edit "$TAG" --notes-file RELEASE_NOTES.md
+            if gh release download "$TAG" -p SHA256SUMS -O - | grep -q "^$SHA256 "; then echo "$TAG already has this build: only its text was updated"; exit 0; fi
           fi
           mkdir out
           curl -fsSL -o out/AURA-Keys-SMK37-Pro.fwsc "https://github.com/ledixplugins/Synth/releases/download/$FROM_RELEASE/$FROM_FILE"
@@ -35,5 +38,8 @@ jobs:
           git -C src archive --format=tar.gz --prefix=aura-keys-source/ -o "$PWD/out/AURA-Keys-source.tar.gz" FETCH_HEAD \
             aura-synth-smk37 .github/workflows/aura-synth-smk37.yml
           (cd out && sha256sum AURA-Keys-SMK37-Pro.fwsc AURA-Keys-source.tar.gz > SHA256SUMS)
+          if [ "$HAVE" = yes ]; then
+            gh release upload "$TAG" --clobber out/AURA-Keys-SMK37-Pro.fwsc out/AURA-Keys-source.tar.gz out/SHA256SUMS; exit 0
+          fi
           gh release create "$TAG" out/AURA-Keys-SMK37-Pro.fwsc out/AURA-Keys-source.tar.gz out/SHA256SUMS \
             --target "$GITHUB_SHA" --latest --title "AURA Keys for the SMK-37 Pro" --notes-file RELEASE_NOTES.md
