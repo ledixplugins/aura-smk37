@@ -28,8 +28,9 @@ instalador: https://ledixplugins.com.br/firmware/aura-keys/
 ## Source code
 
 The source of AURA Keys is in
-[ledixplugins/Synth](https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37). The files and the release in
-this repository are still the earlier firmware, AURA Synth 1.2: to get AURA Keys, use the installer above.
+[ledixplugins/Synth](https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37). The source of each build is also attached to its
+[release](https://github.com/ledixplugins/aura-smk37/releases/latest). The source files in this repository are the earlier
+firmware, AURA Synth 1.2.
 
 ## License
 
