@@ -14,8 +14,7 @@
   "cheat": "https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/",
   "image": "docs/card.png",
   "color": "#FFAB2E",
-  "install": "https://ledixplugins.com.br/firmware/aura-keys/instalador/",
-  "guide": "https://ledixplugins.com.br/firmware/aura-keys/en/manual/",
+  "sounds": "CC0: Versilian Studios VSCO-2 CE and VCSL by Sam Gossner (the sample-engine source material); the 28 presets, the 19 pads and the two drum kits are my own work",
   "smk37": {
     "install": "https://ledixplugins.com.br/firmware/aura-keys/instalador/",
     "guide": "https://ledixplugins.com.br/firmware/aura-keys/en/manual/"
