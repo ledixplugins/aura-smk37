@@ -10,7 +10,7 @@ Use Chrome or Edge on a computer, with the keyboard connected by USB. It takes a
 - Three oscillators, ladder filter, two envelopes, mono or up to 12-voice poly
 - Effects, arpeggiator and 64-step sequencer
 - AURA PAD bank: 19 endless pads, one key sets the tone
-- DRUM KIT bank: two drum kits on the 16 pads while the keys play your sound
+- DRUM KIT bank: two drum kits on the 16 pads while the keys play your sound; the sequencer records them
 - Plays with no computer. Free, GPL-3.0
 
 It replaces AURA Synth 1.2 in this repository.
