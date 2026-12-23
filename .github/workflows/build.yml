@@ -11,8 +11,8 @@ env:
   TAG: v2.6.8
   FROM_RELEASE: aura-keys-v2.6.8
   FROM_FILE: aura-keys-2.6.8-smk37.fwsc
-  SHA256: 767c6dec149209e77053c30aa0b8c7a1b2547256db787bd2dd9a6adbed158dfe
-  SOURCE: 2867326ff8c1cf0289ff15f1c48d22218991b2b0
+  SHA256: 5c8cc010a903d57839d966ac19d5c812574aefdd515cf630dec02a1ea50a047b
+  SOURCE: 923a9f5a3ffc4456183221d2990b1d919d28c1d1
 jobs:
   release:
     runs-on: ubuntu-latest
