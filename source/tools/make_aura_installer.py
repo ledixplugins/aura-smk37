@@ -19,7 +19,7 @@ def lib(name):
 
 # ---- English (the flag switch): static texts by data-i, dynamic messages by pattern; {M} model, {MU} model in capitals, {K} keyboard
 EN_S = {
-    "brand": "AURA Keys Installer", "back": "Back", "dl": "Download firmware", "kick": "Firmware · M-Vave {M}",
+    "brand": "AURA Keys Installer", "dl": "Download firmware", "kick": "Firmware · M-Vave {M}",
     "h1": "<span>AURA Keys</span> Installer",
     "lead": "Three steps, about 2 minutes. Use Chrome or Edge on a computer, with the {K} connected by USB cable.",
     "s1t": "Connection", "s1e": "the {M} over the USB cable",
