@@ -193,7 +193,7 @@ first (a test with the number to hit), then the code.
 - `web/instalar_aura.html` is the installer page; `tools/make_aura_installer.py` embeds the firmware package and the installer logic into one self-contained page.
 - The browser emulator: `web/emu/felucca_web.c` compiles the firmware's sources against a simulated FM-1;
   `web/emu/build_wasi.sh` (wasi-sdk 25, no Emscripten) writes `docs/emu/`. The preset lab uses the same wasm.
-- On a push to `comercial` that touches `aura-synth-smk37/`, `.github/workflows/aura-synth-smk37.yml` builds the firmware and publishes the package, the installer and the editor in a Release (a few minutes).
+- On a push to `main` that touches `source/`, `.github/workflows/build.yml` (repository root) builds and tests the firmware and publishes the package and its source in the Release (a few minutes).
 - **Release checklist:** bump `FMINI_VER_MAJ/MIN/PATCH` in `core.h` and `FW_LATEST` in `web/editor_aura.html`; build; run the tests; regenerate `docs/emu` and `docs/index.html`; refresh the
   screenshots if screens changed (the `assets/site/*.webp` images);
   update the protocol doc and the site text; commit; push `main`; give the owner the `.fwsc`. The owner creates the

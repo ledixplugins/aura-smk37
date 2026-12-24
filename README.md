@@ -47,8 +47,7 @@ instalador: https://ledixplugins.com.br/firmware/aura-keys/
 
 GPL-3.0-only. See [CREDITS.md](CREDITS.md) for the authors of the work it is based on.
 
-AURA Keys is developed in [ledixplugins/Synth](https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37), and
-the source of each build is attached to its [release](https://github.com/ledixplugins/aura-smk37/releases/latest). The
+The source code is in [`source/`](source/), and the source of each build is also attached to its [release](https://github.com/ledixplugins/aura-smk37/releases/latest). The
 earlier firmware, AURA Synth 1.2, is in [`aura-synth-1.2/`](aura-synth-1.2/).
 
 M-Vave and SMK-37 belong to their owners; no affiliation.

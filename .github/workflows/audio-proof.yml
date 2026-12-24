@@ -1,0 +1,37 @@
+# Proof that a firmware change did not touch the sound: builds a baseline commit and the current one with the JieLi compiler and
+# compares the machine code function by function (source/tools/fn_diff.py). Runs when this file changes: set BASE to the last commit
+# whose sound is known good. The result is the end of the job's log. Nothing is published.
+name: audio-proof
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audio-proof.yml']
+env:
+  BASE: 5ab9f9d
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.x' }
+      - name: Build both and compare
+        run: |
+          set -ex
+          python3 -m pip install -q Pillow fonttools
+          sh source/tools/get_toolchain.sh
+          for i in 1 2 3; do
+            git clone -q --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+              https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+            rm -rf ~/fw-AC79_AIoT_SDK; sleep 20
+          done
+          git worktree add /tmp/base "$BASE"
+          for D in /tmp/base "$GITHUB_WORKSPACE"; do
+            (cd $D/source && python3 tools/gen_synth_presets.py && BOARD=smk37 sh build.sh && ls -l build/felucca.dis)
+          done
+          python3 source/tools/fn_diff.py /tmp/base/source/build/felucca.dis source/build/felucca.dis '^(fm_|fmini_(render|voice|filter|eng|osc)|eng_|render|voice|filter|osc|dco|mix|isr|audio)'
+          sha256sum /tmp/base/source/build/felucca.dis source/build/felucca.dis

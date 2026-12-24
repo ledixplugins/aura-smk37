@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 AURA Keys: Minimoog-style firmware for the M-VAVE FM-1 (a fork of [Felucca](https://github.com/hugelton/Felucca), GPL-3.0-only,
-by Leo Kuroshita). Repository: <https://github.com/ledixplugins/Synth> (branch `comercial`). Site, installer and patch editor: <https://ledixplugins.com.br/firmware/aura-keys/>.
+by Leo Kuroshita). Repository: <https://github.com/ledixplugins/aura-smk37> (folder `source/`, branch `main`); **`../CLAUDE.md` has the current rules and wins over this older guide**. Site, installer and patch editor: <https://ledixplugins.com.br/firmware/aura-keys/>.
 
 The long guide is [DEVELOPING.md](DEVELOPING.md) (architecture, the filter, presets, editor, tests, release, and how to start a
 new firmware from this base). Read it before changing the engine, the UI or the tests. [BUILDING.md](BUILDING.md) is the

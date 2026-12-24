@@ -61,3 +61,23 @@ jobs:
         with:
           name: aura-keys
           path: source/out/
+      - name: Publish (the files are replaced only when the firmware is another one)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          TAG="v$V"; mkdir out; cp source/out/AURA-Keys-SMK37-Pro.fwsc out/
+          SHA=$(sha256sum out/AURA-Keys-SMK37-Pro.fwsc | cut -d' ' -f1)
+          HAVE=no
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            HAVE=yes
+            gh release edit "$TAG" --notes-file RELEASE_NOTES.md
+            if gh release download "$TAG" -p SHA256SUMS -O - | grep -q "^$SHA "; then echo "$TAG already has this build: only its text was updated"; exit 0; fi
+          fi
+          git archive --format=tar.gz --prefix=aura-keys-source/ -o out/AURA-Keys-source.tar.gz HEAD source LICENSE CREDITS.md .github/workflows/build.yml
+          (cd out && sha256sum AURA-Keys-SMK37-Pro.fwsc AURA-Keys-source.tar.gz > SHA256SUMS)
+          if [ "$HAVE" = yes ]; then
+            gh release upload "$TAG" --clobber out/AURA-Keys-SMK37-Pro.fwsc out/AURA-Keys-source.tar.gz out/SHA256SUMS; exit 0
+          fi
+          gh release create "$TAG" out/AURA-Keys-SMK37-Pro.fwsc out/AURA-Keys-source.tar.gz out/SHA256SUMS \
+            --target "$GITHUB_SHA" --latest --title "AURA Keys for the SMK-37 Pro" --notes-file RELEASE_NOTES.md

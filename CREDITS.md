@@ -10,7 +10,7 @@ Ledix Plugins added the 28 factory sounds, the AURA screen and knob layout, the 
 editor pages, the virtual keyboard page and the manuals.
 
 The complete list of authors, libraries and licences, including the SMK-37 hardware work, is in
-[CREDITS.md](https://github.com/ledixplugins/Synth/blob/comercial/aura-synth-smk37/CREDITS.md) and
-[LICENSING.md](https://github.com/ledixplugins/Synth/blob/comercial/aura-synth-smk37/LICENSING.md) of the source code.
+[CREDITS.md](source/CREDITS.md) and
+[LICENSING.md](source/LICENSING.md) of the source code.
 
 The earlier firmware in `aura-synth-1.2/` has its own credits in `aura-synth-1.2/LICENSING.md`.

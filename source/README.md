@@ -4,13 +4,13 @@ Firmware livre (GPL-3.0) do AURA Keys, da Ledix Plugins, para o teclado M-Vave S
 fábrica (e espaço para os seus), arpejador, efeitos e o painel de knobs do AURA.
 
 - Site, instalador e editor: <https://ledixplugins.com.br/firmware/aura-keys/>
-- Instalador e editor também ficam nos arquivos de cada [Release](../../releases) (`aura-vX.Y.Z`).
+- O firmware pronto fica na [Release mais recente](https://github.com/ledixplugins/aura-smk37/releases/latest).
 
 ## Compilar
 
 `BOARD=smk37 ./build.sh` (veja `BUILDING.md`), depois
 `python3 tools/make_aura_installer.py build/synth-smk37-<versão>.fwsc <versão> build/Instalar-AURA-Keys-SMK37.html`.
-O build oficial roda no GitHub Actions (`.github/workflows/aura-synth-smk37.yml`).
+O build oficial roda no GitHub Actions (`.github/workflows/build.yml`, na raiz do repositório).
 
 ## Licença e créditos
 
