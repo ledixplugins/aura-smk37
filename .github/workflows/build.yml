@@ -1,45 +1,63 @@
-# AURA Keys for the SMK-37 Pro: publishes the firmware compiled by ledixplugins/Synth (.github/workflows/aura-synth-smk37.yml)
-# as this repository's latest Release, with the complete source of that build. The package must match SHA256 below.
+# AURA Keys for the SMK-37 Pro: builds the firmware in source/ with the JieLi compiler, runs its tests and publishes the package,
+# with the complete source of that build, as this repository's latest Release. A build equal to the published one changes no file
+# there. The compiler comes from pkgman.jieliapp.com and the AC79 SDK from gitee.com (source/BUILDING.md).
 name: release
 on:
   push:
     branches: [main]
+    paths: ['source/**', 'RELEASE_NOTES.md', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: write
-env:
-  TAG: v2.6.8
-  FROM_RELEASE: aura-keys-v2.6.8
-  FROM_FILE: aura-keys-2.6.8-smk37.fwsc
-  SHA256: 5c8cc010a903d57839d966ac19d5c812574aefdd515cf630dec02a1ea50a047b
-  SOURCE: 923a9f5a3ffc4456183221d2990b1d919d28c1d1
 jobs:
-  release:
+  firmware:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Publish (the files are replaced when SHA256 names another build)
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.x' }
+      - name: Build and test
+        working-directory: source
         run: |
-          set -eu
-          HAVE=no
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            HAVE=yes
-            gh release edit "$TAG" --notes-file RELEASE_NOTES.md
-            if gh release download "$TAG" -p SHA256SUMS -O - | grep -q "^$SHA256 "; then echo "$TAG already has this build: only its text was updated"; exit 0; fi
-          fi
-          mkdir out
-          curl -fsSL -o out/AURA-Keys-SMK37-Pro.fwsc "https://github.com/ledixplugins/Synth/releases/download/$FROM_RELEASE/$FROM_FILE"
-          echo "$SHA256  out/AURA-Keys-SMK37-Pro.fwsc" | sha256sum -c -
-          git init -q src
-          git -C src fetch -q --depth 1 https://github.com/ledixplugins/Synth.git "$SOURCE"
-          git -C src archive --format=tar.gz --prefix=aura-keys-source/ -o "$PWD/out/AURA-Keys-source.tar.gz" FETCH_HEAD \
-            aura-synth-smk37 .github/workflows/aura-synth-smk37.yml
-          (cd out && sha256sum AURA-Keys-SMK37-Pro.fwsc AURA-Keys-source.tar.gz > SHA256SUMS)
-          if [ "$HAVE" = yes ]; then
-            gh release upload "$TAG" --clobber out/AURA-Keys-SMK37-Pro.fwsc out/AURA-Keys-source.tar.gz out/SHA256SUMS; exit 0
-          fi
-          gh release create "$TAG" out/AURA-Keys-SMK37-Pro.fwsc out/AURA-Keys-source.tar.gz out/SHA256SUMS \
-            --target "$GITHUB_SHA" --latest --title "AURA Keys for the SMK-37 Pro" --notes-file RELEASE_NOTES.md
+          set -ex
+          V=$(sed -n 's/^#define FMINI_VERSION "v\(.*\)"/\1/p' firmware/src/core.h)
+          echo "V=$V" >> "$GITHUB_ENV"
+          python3 -m pip install -q Pillow fonttools
+          # the preset bank and the editor's list are up to date with the library
+          python3 tools/gen_synth_presets.py
+          git diff --exit-code -- firmware/src/eng_fmini_presets.h web/editor_aura.html
+          # tables and host tests
+          python3 - <<'PY'
+          import importlib.util, sys
+          sys.argv = ['x']
+          s = importlib.util.spec_from_file_location('b', 'tools/build.py'); b = importlib.util.module_from_spec(s); s.loader.exec_module(b)
+          b.generate()
+          PY
+          mkdir -p build/host/fa
+          cc -O1 -w -Ibuild/gen -Ifirmware/src -Itests -o build/host/fmini_app_test tests/fmini_app_test.c -lm
+          build/host/fmini_app_test build/host/fa
+          cc -O2 -w -Ibuild/gen -Ifirmware/src -o build/host/fmini_filter_test tests/fmini_filter_test.c -lm
+          build/host/fmini_filter_test | tail -3
+          cc -O1 -w -Ibuild/gen -Ifirmware/src -o build/host/editor_test tests/editor_test.c -lm
+          MENU_JSON=build/host/menu.json build/host/editor_test | tail -2
+          cc -O1 -w -Ibuild/gen -Ifirmware/src -o build/host/upreset_test tests/upreset_test.c -lm
+          build/host/upreset_test | tail -1
+          # toolchain and SDK
+          sh tools/get_toolchain.sh
+          for i in 1 2 3; do
+            git clone -q --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+              https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+            rm -rf ~/fw-AC79_AIoT_SDK; sleep 20
+          done
+          test -d ~/fw-AC79_AIoT_SDK
+          BOARD=smk37 sh build.sh
+          mkdir -p out
+          cp "build/synth-smk37-$V.fwsc" out/AURA-Keys-SMK37-Pro.fwsc
+          python3 tools/make_aura_installer.py out/AURA-Keys-SMK37-Pro.fwsc "$V" out/Instalar-AURA-Keys-SMK37.html
+          cp web/editor_aura.html out/Editor-AURA-Keys.html
+          sha256sum out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aura-keys
+          path: source/out/
