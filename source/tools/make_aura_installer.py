@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Thiago R. Galvão (Ledix Plugins)
 # AURA Keys for the SMK-37 Pro: one self-contained installer page, with the firmware inside, to open in
-# Chrome or Edge with the keyboard on USB. Joins web/ledix-fonts.css (Archivo, JetBrains Mono: OFL-1.1), web/aura.css, web/ledix-logo.png, the Felucca updater (web/fm1pkg.js, web/fm1ota.js: GPL-3.0,
+# Chrome or Edge with the keyboard on USB. Joins web/ledix-fonts.css (Archivo, JetBrains Mono: OFL-1.1), web/aura.css, web/ledix-logo.png, web/aura-keys-kbd.webp, the Felucca updater (web/fm1pkg.js, web/fm1ota.js: GPL-3.0,
 # Leo Kuroshita / Guilherme Ruppert), web/aura_link.js (finds the keyboard) and the licence text.
 #   tools/make_aura_installer.py build/synth-smk37-X.Y.Z.fwsc X.Y.Z OUT.html
 import base64, hashlib, html, re, sys
@@ -20,7 +20,7 @@ def lib(name):
 # ---- English (the flag switch): static texts by data-i, dynamic messages by pattern; {M} model, {MU} model in capitals, {K} keyboard
 EN_S = {
     "brand": "AURA Keys Installer", "dl": "Download firmware", "kick": "Firmware · M-Vave {M}",
-    "h1": "<span>AURA Keys</span> Installer",
+    "h1": '<span class="name">AURA Keys</span> <span class="what">Installer</span>', "p_inst": "Installer",
     "lead": "Three steps, about 2 minutes. Use Chrome or Edge on a computer, with the {K} connected by USB cable.",
     "s1t": "Connection", "s1e": "the {M} over the USB cable",
     "note1": "Use Google Chrome or Edge on a computer. Connect the {K} with a USB data cable (Bluetooth cannot install) and close DAWs and the M-Vave updater.",
@@ -103,6 +103,7 @@ def main():
     subs = {
         "/*@@CSS@@*/": (SRC / "web/ledix-fonts.css").read_text(encoding="utf-8") + (SRC / "web/aura.css").read_text(encoding="utf-8"),
         "/*@@LOGO@@*/": "data:image/png;base64," + base64.b64encode((SRC / "web/ledix-logo.png").read_bytes()).decode(),
+        "/*@@KBD@@*/": "data:image/webp;base64," + base64.b64encode((SRC / "web/aura-keys-kbd.webp").read_bytes()).decode(),
         "/*@@LIBS@@*/": "\n".join(lib(n) for n in ("fm1pkg.js", "fm1ota.js", "aura_link.js")) + "\nconst sameKeyboard = sameModel;\n",
         "/*@@PKG@@*/": base64.b64encode(pkg).decode(),
         "/*@@SHA@@*/": hashlib.sha256(pkg).hexdigest(),
