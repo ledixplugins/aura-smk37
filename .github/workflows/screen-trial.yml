@@ -38,6 +38,10 @@ jobs:
           python3 source/tools/fn_diff.py /tmp/base/source/build/felucca.dis source/build/felucca.dis '.*' > /tmp/out/report.txt
           (cat /tmp/build-*.txt; sha256sum /tmp/base.fwsc /tmp/out/*.fwsc) >> /tmp/out/report.txt
           tail -5 /tmp/out/report.txt
+          xz -9 -T0 -c /tmp/base/source/build/felucca.dis > /tmp/out/base.dis.xz
+          xz -9 -T0 -c source/build/felucca.dis > /tmp/out/new.dis.xz
+          for x in /tmp/base/source source; do ls $x/build > /tmp/out/files-$(echo $x | tr / _).txt; done
+          cp /tmp/base/source/build/synth-smk37-2.6.8.bin /tmp/out/base.bin; cp source/build/synth-smk37-2.6.8.bin /tmp/out/new.bin
       - name: Leave the package on trial-build
         run: |
           set -e
