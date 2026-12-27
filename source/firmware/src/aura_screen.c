@@ -101,8 +101,8 @@ static void ak_head(uint32_t pg, const char *title)
 static void ak_pill(int32_t x, int32_t y, int on, int hot)
 {
     if (hot) {
-        cv_rrect(x - 3, y - 3, 42, 26, -13, AK_AMB, AK_BG);
-        cv_rrect(x - 1, y - 1, 38, 22, -11, AK_BG, AK_AMB);
+        cv_rrect(x - 3, y - 3, 42, 26, -8, AK_AMB, AK_BG);
+        cv_rrect(x - 1, y - 1, 38, 22, -6, AK_BG, AK_AMB);
     }
     cv_rrect(x, y, 36, 20, -10, on ? AK_AMB : AK_LINE, AK_BG);
     cv_rrect(on ? x + 18 : x + 2, y + 2, 16, 16, -8, on ? AK_WH : AK_MU, on ? AK_AMB : AK_LINE);
@@ -111,8 +111,8 @@ static void ak_seg(int32_t x, int32_t y, int32_t w, const char *a, const char *b
 {
     int32_t hw = w / 2;
     if (hot) {
-        cv_rrect(x - 3, y - 3, w + 6, 26, -11, AK_AMB, AK_BG);
-        cv_rrect(x - 1, y - 1, w + 2, 22, -9, AK_BG, AK_AMB);
+        cv_rrect(x - 3, y - 3, w + 6, 26, -8, AK_AMB, AK_BG);
+        cv_rrect(x - 1, y - 1, w + 2, 22, -6, AK_BG, AK_AMB);
     }
     cv_rrect(x, y, w, 20, -8, AK_PAN, AK_BG);
     cv_rrect(right ? x + hw : x, y, hw, 20, -8, AK_ALU, AK_PAN);
