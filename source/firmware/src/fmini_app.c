@@ -2058,6 +2058,12 @@ static void fa_drums_scene(void)
 }
 #endif
 
+#include "aura_screen.c"                                 /* the new look: FILT */
+static int fa_pop(void)                                  /* a pop-up is open: it covers the title row, the knobs and the page's controls */
+{
+    return fb_rs_state() == FB_RS_ASK || fb_rs == FB_RS_OK || (fa_gl && fa_gl != 3u) || fa_sc || fa_sq || fa_ar || fa_sv || fmg_fx;
+}
+static int ak_on(void) { return fa_page == 3u && !fa_pop(); }    /* the new look's page is on the screen */
 static void fa_scene(void)
 {
 #if BOARD_SMK37
@@ -2071,11 +2077,14 @@ static void fa_scene(void)
     }
 #endif
     uint32_t pg = fa_page, i, cur = fmg_curi(pg);
-    int pop = fb_rs_state() == FB_RS_ASK || fb_rs == FB_RS_OK || (fa_gl && fa_gl != 3u) || fa_sc || fa_sq || fa_ar || fa_sv || fmg_fx;
+    int pop = fa_pop();
     char b[24];
-    cv_rect(0, 0, 240, 240, FA_BGF);
-    fa_tabs(pg);                                         /* the tab bar, the page's title, n / 7 (MIDI ONLY: amber beside it) */
-    if (pop)                                             /* a pop-up open: it covers the title row, the knobs and the page's controls */
+    int as = ak_on();                                    /* the new look's page: its own title and controls (fa_draw cleared the canvas) */
+    if (as)
+        ak_head(pg, FA_TITLE[pg]);
+    else
+        fa_tabs(pg);                                         /* the tab bar, the page's title, n / 7 (MIDI ONLY: amber beside it) */
+    if (pop || as)                                       /* a pop-up open: it covers the title row, the knobs and the page's controls */
         ;
     else {
         fa_pl_text(14, 33, &AF_M, FA_TITLE[pg], FA_WH, FA_BGF);
@@ -2096,10 +2105,12 @@ static void fa_scene(void)
         }
 #endif
     }
-    for (i = 0; i < 4u && !pop; i++)
+    for (i = 0; i < 4u && !pop && !as; i++)
         fa_knob_ring(pg, i, cur == i);
     if (pop)
         ;
+    else if (as)
+        ak_filter(cur);
     else if (pg == 1u)
         fa_osc_boxes(cur);
     else if (pg == 3u || pg == 4u || pg == 5u) {
@@ -2373,7 +2384,7 @@ static void fa_draw(void)
         return;
     }
     for (band = 0; band < 2u; band++) {
-        cv_begin(240, 120, FA_BGF);
+        cv_begin(240, 120, ak_on() ? AK_BG : FA_BGF);
         cv_oy = -(int32_t)band * 120;
         cv_cy0 = 0;
         fa_scene();
