@@ -1219,7 +1219,7 @@ static void fa_support_dialog(void)
     ak_ctext(120, 158, &AF_X, "\xA9 2026 Thiago R. Galv\xE3o, Ledix Plugins", AK_WH, AK_BG);
     ak_ctext(120, 174, &AF_X, "Free software under the GNU GPL-3.0,", AK_MU, AK_BG);
     ak_ctext(120, 186, &AF_X, "WITHOUT ANY WARRANTY. Source and licence:", AK_MU, AK_BG);
-    ak_ctext(120, 198, &AF_X, "github.com/ledixplugins/Synth", AK_MU, AK_BG);
+    ak_ctext(120, 198, &AF_X, "github.com/ledixplugins/aura-smk37", AK_MU, AK_BG);
     ak_ctext(120, 220, &AF_S, FMINI_VERSION, AK_WH, AK_BG);
 }
 

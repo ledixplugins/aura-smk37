@@ -13,6 +13,8 @@ Use Chrome or Edge on a computer, with the keyboard connected by USB. It takes a
 - DRUM KIT bank: two drum kits on the 16 pads while the keys play your sound; the sequencer records them
 - Plays with no computer. Free, GPL-3.0
 
+**New in 2.6.9:** a new look on every screen, with larger names and values, knobs you can read at a glance and the envelopes drawn live. The sound, the controls, MIDI and your presets work exactly as in [2.6.8](https://github.com/ledixplugins/aura-smk37/releases/tag/v2.6.8), which stays available.
+
 It replaces AURA Synth 1.2 in this repository.
 
 **Credits:** AURA Keys is based on [FMini-1](https://github.com/ruppert/fmini-1) by Guilherme Ruppert, which is built on Felucca by Leo Kuroshita (Hügelton Instruments), both GPL-3.0. See [CREDITS.md](https://github.com/ledixplugins/aura-smk37/blob/main/CREDITS.md). The complete source code of this build is in `AURA-Keys-source.tar.gz`.
