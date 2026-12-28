@@ -132,7 +132,7 @@ with OUT.open("w") as f:
         print(name, len(px), "bytes")
     BY = ((0, 4, 1, 5), (6, 2, 7, 3), (1, 5, 0, 4), (7, 3, 6, 2))    # the panel has 32 greys: the caps' are dithered here
     knobs, caps = [], set()
-    for name, r, k in (("KNOB", 37, 1), ("KNOB_L", 62, 1.45)):
+    for name, r, k in (("KNOB", 40, 1), ("KNOB_L", 62, 1.45)):
         n, c, px = knob(r, k)
         for i, g in enumerate(px):
             if g >= 96:
@@ -154,6 +154,12 @@ with OUT.open("w") as f:
     for name, ramp in (("KEY_ON", RAMP_ON), ("KEY_OFF", RAMP_OFF)):               # the colours of a byte: orange; graphite, a switch that is OFF
         c = [rgb(8, 8, 8), rgb(4, 4, 4), rgb(48, 47, 46), 0] + [rgb(*steps(ramp, n / (KEY_N - 1))) for n in range(KEY_N)]
         f.write(f"static const uint16_t {name}[{len(c)}] = {{\n    " + ",".join(map(str, c)) + "};\n")
+    # an envelope's scale: 1 ms .. 12 s as gen_tables.py makes them (ms = 12000 ** (v / 127)); a mark is where it stands, 0..1000,
+    # + 1024 with its number (1 10 100 1 12)
+    marks = [d * k for d in (1, 10, 100, 1000, 10000) for k in range(1, 10) if d * k <= 10000] + [12000]
+    marks.remove(10000)
+    t = [round(1000 * math.log(m) / math.log(12000)) + 1024 * (m in (1, 10, 100, 1000, 12000)) for m in marks]
+    f.write(f"static const uint16_t AK_TIME[{len(t)}] = {{{','.join(map(str, t))}}};\n#define AK_TIME_N {len(t)}\n")
     table("AK_GLOW", soft(19, lambda d: .75 * max(0, 1 - d / 9.5) ** 1.15), 19)      # a lamp's light
     table("AK_LAMP", soft(9, disc(3)), 9)
     table("AK_CELL", soft(13, disc(5.5)), 13)                                        # the sequencer's lamps

@@ -197,18 +197,15 @@ static void ak_sign(int32_t cx, int32_t cy, int32_t r, int ok)
 /* a lamp and its name under it; pick: the switch the cursor is on */
 static void ak_lamp(int32_t x, int32_t y, const char *s, int on, int pick, uint16_t bg)
 {
-    if (pick) {
-        int32_t w = text_w(&AF_X, s) + 10;
-        if (w < 26)
-            w = 26;
-        cv_rrect(x - w / 2, y - 9, w, 28, -6, AK_ORG, bg);
-        cv_rrect(x - w / 2 + 1, y - 8, w - 2, 26, -5, bg, AK_ORG);
-    }
     ak_stamp(AK_CELL, 13, x, y, AK_SOCK);
     if (on)
         ak_stamp(AK_GLOW, 19, x, y, AK_ORG);
     ak_stamp(AK_LAMP, 9, x, y, on ? AK_HOT : AK_DIM);
-    ak_ctext(x, y + 9, &AF_X, s, on || pick ? AK_WH : AK_MU, bg);
+    ak_ctext(x, y + 9, &AF_P, s, on || pick ? AK_WH : AK_MU, bg);
+    if (pick) {                                           /* (underlined, as the page's name is) */
+        int32_t w = text_w(&AF_P, s);
+        cv_rect(x - w / 2, y + 20, w, 2, AK_ORG);
+    }
 }
 /* the title of a screen, a word at the right, a rule under them */
 static void ak_title(const char *t, int32_t w)
@@ -265,19 +262,21 @@ static void ak_knob(const dial_t *d, int32_t cx, int32_t cy, int32_t ratio)
                 p[x] = body[g];
         }
     }
-    x = r == 37 ? 67 : 88;                                /* the pointer, from the cap's edge over the skirt */
+    x = r == 40 ? 70 : 88;                                /* the pointer, from the cap's edge over the skirt */
     ak_line(cx * 16 + (sn * (r - 6) >> 11), cy * 16 + (cs * (r - 6) >> 11), cx * 16 + (sn * (d->c - 2) >> 11), cy * 16 + (cs * (d->c - 2) >> 11), x, AK_ORG);
 }
 /* the scale round a knob: 0..10 with the short marks, or a selector's positions (st: n names, or 0 names). Lit up to the value; mid:
  * from the middle. saved: where the preset has it (-1 none), a small ring. r0: the marks' inner radius, k: their size in 1/16 */
 #define AK_MID 1u                                         /* lit from the middle */
+#define AK_SECS 4u                                        /* an envelope's time, 1 ms .. 12 s */
 #define AK_ZERO 2u                                        /* .. and the numbers count from it */
 static void ak_scale(int32_t cx, int32_t cy, int32_t r0, int32_t k, int32_t ratio, const char *const *st, int32_t n, uint32_t fl, int32_t saved)
 {
-    int32_t i, m = st || n ? n - 1 : 50, at = st || n ? (clamp(ratio, 0, 1000) * m + 500) / 1000 : 0;
+    int32_t i, m = st || n ? n - 1 : fl & AK_SECS ? (int32_t)AK_TIME_N - 1 : 50, at = st || n ? (clamp(ratio, 0, 1000) * m + 500) / 1000 : 0;
     char b[4];
     for (i = 0; i <= m; i++) {
-        int32_t u = m ? i * 1000 / m : 0, a = ak_ang(u), sn = AK_SN(a), cs = -AK_CS(a), big = st || n || i % 5 == 0;
+        int32_t u = fl & AK_SECS ? (int32_t)(AK_TIME[i] & 1023u) : m ? i * 1000 / m : 0, a = ak_ang(u), sn = AK_SN(a), cs = -AK_CS(a);
+        int32_t big = fl & AK_SECS ? AK_TIME[i] >> 10 : st || n || i % 5 == 0;
         int32_t r1 = r0 + (big ? 8 : 5) * k / 16, on;
         if (st || n)
             on = i == at;
@@ -291,10 +290,16 @@ static void ak_scale(int32_t cx, int32_t cy, int32_t r0, int32_t k, int32_t rati
             const char *s = b;
             if (st)
                 s = st[i];
+            else if (fl & AK_SECS)
+                fmt_int(b, i == 9 ? 10 : i == 18 ? 100 : i == m ? 12 : 1);
             else
                 fmt_int(b, fl & AK_ZERO ? (v < 5 ? 5 - v : v - 5) : v);
             ak_ctext(cx + (sn * r2 >> 19), cy + (cs * r2 >> 19) - 4, &AF_P, s, on ? AK_WH : AK_MU, AK_BG);
         }
+    }
+    if (fl & AK_SECS) {
+        ak_ctext(cx - 70, cy - 40, &AF_X, "ms", AK_MU, AK_BG);
+        ak_ctext(cx + 71, cy - 46, &AF_X, "s", AK_MU, AK_BG);
     }
     if (saved >= 0 && !st && !n && (saved > ratio + 11 || saved < ratio - 11)) {
         int32_t a = ak_ang(saved), x = cx * 16 + (AK_SN(a) * (r0 + 4) >> 11), y = cy * 16 - (AK_CS(a) * (r0 + 4) >> 11);
@@ -430,15 +435,13 @@ static void ak_cols(uint32_t pg, uint32_t cur)
         char val[16];
         int32_t ratio, x = 4 + (int32_t)i * 176 / 3;
         int hot = cur == i;
-        uint16_t bg = hot ? AK_ALU : AK_PAN;
+        uint16_t bg = hot ? AK_ALU : AK_BG;
         const char *lb = ak_get(pg, i, val, &ratio);
         const aafont_t *f = ak_fit(val, 52, &AF_V, &AF_M, &AF_S);
         if (i == 3u && pg == 1u)
             lb = "DETUNE 2";
         if (hot)
             ak_alu(x, 189, 56, 47, 8);
-        else
-            cv_rrect(x, 189, 56, 47, -8, AK_PAN, AK_BG);
         ak_ctext(x + 28, 196, ak_fit(lb, 55, &AF_O, &AF_X, &AF_X), lb, hot ? AK_INK : AK_MU, bg);
         ak_ctext(x + 28, 219 - fa_cap_h(f) / 2, f, val, hot ? AK_INK : AK_WH, bg);
         if (ak_moved(pg, i, ratio))
@@ -643,14 +646,32 @@ static void ak_key(int32_t x0, int32_t y0, const char *dn, const char *up, int o
     ak_ctext(x0 + 84, y0 + 62, &AF_M, up, on ? AK_WH : AK_DIM, AK_BG);
 }
 
+/* the time an envelope's knob is, as the engine's table has it (ATTACK: to the top; DECAY and RELEASE: 24 dB down); 0: not a time */
+static int ak_time(uint32_t pg, uint32_t cur, char *b)
+{
+    const track_t *t = TSEL;
+    uint32_t v, ms;
+    if ((pg != 4u && pg != 5u) || cur > 3u || cur == 2u)
+        return 0;
+    v = (uint32_t)(pg == 5u ? t->p[!cur ? P_ATK : cur == 1u ? P_DEC : P_REL] : !cur ? t->p[P_E3] : cur == 1u ? t->p[P_E4] : FMINI_FREL(t)) & 127u;
+    ms = TIME_MS_X10[v];                                  /* 1/10 ms */
+    if (ms < 100u)
+        fmt_fix(b, (int32_t)ms, 1);
+    else if (ms < 10000u)
+        fmt_int(b, (int32_t)((ms + 5u) / 10u));
+    else
+        fmt_fix(b, (int32_t)(ms / 1000u), 1);
+    str_cpy(b + str_len(b), ms < 10000u ? " ms" : " s", 4);
+    return 1;
+}
 /* a main screen: pg a page (0..6) or an effect being edited (8..11), cur the control in hand */
 static void ak_page(uint32_t pg, uint32_t cur)
 {
     static const char *const WN[3] = {"WAVE 1", "WAVE 2", "WAVE 3"};
-    char val[16], tb[16];
+    char val[16], tb[16], tm[12];
     const char *lb, *up = "", *dn = "", *s[6];
     uint8_t on[6], at[6];
-    int32_t ratio = 0, sel = 0;
+    int32_t ratio = 0, sel = 0, secs;
     uint32_t n, i;
     int sw = 0, wv = pg == 1u && cur >= 4u && cur < 7u, lev = pg < 7u && pg != 1u && pg != 6u && cur >= 4u;
     if (pg == 6u && cur >= 4u)                            /* (EDIT, the effects' own pop-ups: its effect) */
@@ -671,6 +692,7 @@ static void ak_page(uint32_t pg, uint32_t cur)
             lb = cur == 3u ? "DETUNE 2" : "DETUNE 3";
     }
     n = ak_lamps(pg, cur, s, on, at, tb);
+    secs = ak_time(pg, cur, tm);
     if (!fa_view) {                                       /* KNOB: the control at the left, the window and the lamps at the right */
         if (lev) {
             ak_key(22, 80, dn, up, sw);
@@ -678,25 +700,26 @@ static void ak_page(uint32_t pg, uint32_t cur)
             const fmgf_t *f = fmg_field(pg, cur);
             int32_t sv = pg < 7u && cur < 4u && ak_moved(pg, cur, ratio) ? ak_sv[pg][cur] : -1;
             if (wv) {
-                ak_scale(80, 121, 51, 16, ratio, 0, 7, 0, -1);
+                ak_scale(79, 124, 54, 16, ratio, 0, 7, 0, -1);
                 for (i = 0; i < 7u; i++) {                /* the seven waves where the pointer finds them */
-                    int32_t a = ak_ang((int32_t)i * 1000 / 6), x = 80 * 16 + (AK_SN(a) * 69 >> 11), y = 121 * 16 - (AK_CS(a) * 67 >> 11);
+                    int32_t a = ak_ang((int32_t)i * 1000 / 6), x = 79 * 16 + (AK_SN(a) * 70 >> 11), y = 124 * 16 - (AK_CS(a) * 68 >> 11);
                     ak_poly(FA_WAVE[i], FA_WAVE_N[i], x - 8 * 16, 256, y, 80, (int32_t)i == sel ? 34 : 22, (int32_t)i == sel ? AK_ORG : AK_MU);
                 }
             } else if (f->kind == FK_NAME)
-                ak_scale(80, 121, 51, 16, ratio, FMG_RANGE, 6, 0, -1);
+                ak_scale(79, 124, 54, 16, ratio, FMG_RANGE, 6, 0, -1);
             else if (f->kind == FK_GLB && GP[f->a].fmt == F_ENUM)
-                ak_scale(80, 121, 51, 16, ratio, 0, clamp(GP[f->a].max - GP[f->a].min + 1, 2, 24), 0, -1);
+                ak_scale(79, 124, 54, 16, ratio, 0, clamp(GP[f->a].max - GP[f->a].min + 1, 2, 24), 0, -1);
             else
-                ak_scale(80, 121, 51, 16, ratio, 0, 0, pg == 0u && !cur ? AK_MID : pg == 1u ? AK_MID | AK_ZERO : 0u, sv);
-            ak_knob(&KNOB, 80, 121, ratio);
-            ak_capval(80, 121, val);
+                ak_scale(79, 124, 54, 16, ratio, 0, 0, pg == 0u && !cur ? AK_MID : pg == 1u ? AK_MID | AK_ZERO : secs ? AK_SECS : 0u, sv);
+            ak_knob(&KNOB, 79, 124, ratio);
+            ak_capval(79, 124, val);
         }
-        ak_ctext(80, 176, &AF_P, lb, AK_WH, AK_BG);
+        if (secs || cur > 3u)                             /* (the four knobs have their names on the plate) */
+            ak_ctext(lev ? 80 : 79, lev ? 172 : 178, &AF_P, secs ? tm : lb, secs ? AK_ORG : AK_WH, AK_BG);
         ak_glass(158, 56, 75, 62);
         ak_scope(pg, cur, 164, 65, 62, 45, 0);
         for (i = 0; i < n; i++)
-            ak_lamp(n == 1u ? 195 : i > 2u ? 178 + (int32_t)(i - 3u) * 36 : 171 + (int32_t)i * 24, n > 3u ? i > 2u ? 163 : 133 : 143, s[i], on[i], at[i] == cur && cur >= 4u, AK_BG);
+            ak_lamp(n == 1u ? 195 : i > 2u ? 177 + (int32_t)(i - 3u) * 40 : 170 + (int32_t)i * 26, n > 3u ? i > 2u ? 163 : 132 : 141, s[i], on[i], at[i] == cur && cur >= 4u, AK_BG);
         if (pg >= 8u) {                                   /* an effect's own knobs: the buttons that go on */
             ak_ctext(195, 164, &AF_X, pg == 9u ? "SCALE TAP" : "", AK_MU, AK_BG);
             ak_ctext(195, 176, &AF_X, "FX NEXT", AK_MU, AK_BG);
@@ -708,7 +731,9 @@ static void ak_page(uint32_t pg, uint32_t cur)
         ak_text(15, 62, &AF_P, lb, AK_ORG, 0);
         ak_text(14, 77, f, val, AK_WH, 0);
         for (i = 0; i < n; i++)
-            ak_lamp(n == 1u ? 206 : i > 2u ? 171 + (int32_t)(i - 3u) * 36 : 163 + (int32_t)i * 25, i > 2u ? 94 : 67, s[i], on[i], at[i] == cur && cur >= 4u, 0);
+            ak_lamp(n == 1u ? 206 : i > 2u ? 167 + (int32_t)(i - 3u) * 41 : 161 + (int32_t)i * 26, i > 2u ? 96 : 66, s[i], on[i], at[i] == cur && cur >= 4u, 0);
+        if (secs)
+            ak_rtext(224, 62, &AF_P, tm, AK_ORG, 0);
         if (pg >= 8u)
             ak_rtext(226, 94, &AF_X, pg == 9u ? "SCALE TAP   FX NEXT" : "FX NEXT", AK_MU, 0);
     }
