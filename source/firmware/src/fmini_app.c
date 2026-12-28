@@ -1871,6 +1871,23 @@ static void fa_mv_draw(void)                              /* the whole screen: a
 }
 #endif
 
+static uint16_t fa_spl_t AURA_OWN;                        /* where the splash's opening is, ms */
+static uint8_t fa_ab AURA_OWN;                            /* ABOUT is up: 1, its clock runs: 2 */
+static uint32_t fa_ab_t0 AURA_OWN;
+static void fa_splash_step(uint32_t t);
+static void fa_about(void)
+{
+    if (!(fa_ab & 2u)) {
+        fa_ab |= 2u;
+        fa_ab_t0 = fm1_ms;
+    }
+    fa_splash_step(fm1_ms - fa_ab_t0);
+}
+#if BOARD_SMK37
+#define fa_pop_on() (fa_mv_on() || fa_bp_on())
+#else
+#define fa_pop_on() 0
+#endif
 static void fa_draw(void)
 {
     uint32_t sig;
@@ -1881,16 +1898,32 @@ static void fa_draw(void)
     sig = (sig ^ (fa_mv_on() ? 0x80000000u | fa_mv_val() : 0u)) * 16777619u;   /* (the MASTER VOLUME pop-up) */
     sig = (sig ^ (fa_bp_on() ? 0x40000000u ^ (uint32_t)(uintptr_t)fa_bp_l2 : 0u)) * 16777619u;   /* (the bank pop-up) */
 #endif
-    if (sig == fa_sig_prev && !ui.force)
+    if (sig == fa_sig_prev && !ui.force) {
+        if (fa_gl == 3u)
+            fa_about();
+        else if (fa_msg_on() || fa_cpu_on() || fa_pop_on())
+            ak_gs = 0;                                    /* (under a pop-up: its place at once, seen as the pop-up goes) */
+        else {
+            mono = ux.mono;
+            ux.mono = 0;
+            ak_step();
+            ux.mono = mono;
+        }
         return;
+    }
     fa_sig_prev = sig;
     ui.force = 0;
     fmg_force_page = (int8_t)fa_page;
     ak_saved();
     if (fa_gl == 3u) {                                    /* ABOUT: the splash, the version bottom right */
+        if (!fa_ab)
+            fa_spl_t = 0;                                 /* (the picture comes alive as at power-on) */
+        fa_ab |= 1u;
         fa_splash();
         return;
     }
+    fa_ab = 0;
+    ak_vis = 0;
     mono = ux.mono;                                       /* (the GREY palette turns every text to a grey: not here) */
     ux.mono = 0;
     ux.gen++;
@@ -1922,26 +1955,86 @@ static void fa_draw(void)
 }
 
 #include "fmini_splash.h"
-static void fa_splash(void)                              /* the picture (assets/fmini-splash.png), the version bottom right: power-on (3 s, main.c) and ABOUT */
+/* The picture (assets/aura-splash.png: the knob, the A, the name) and what moves over it: the pointer turns up from the left and
+ * the scale lights behind it, then the wave is drawn across the A. fa_spl_t is where it is, FA_SPL_END and on: all there */
+#define FA_SPL_TURN 700u
+#define FA_SPL_WAVE 400u
+#define FA_SPL_END (FA_SPL_TURN + FA_SPL_WAVE)
+static int32_t fa_spl_at(uint32_t t)                      /* the pointer's angle, 1024 a turn: -384 .. 0, softly at both ends */
 {
-    uint32_t band, x, y, n = 0, op = 0;
+    int32_t u = t >= FA_SPL_TURN ? 256 : (int32_t)(t * 256u / FA_SPL_TURN);
+    return -384 + (384 * (u * u >> 8) * (768 - 2 * u) >> 16);
+}
+static void fa_spl_rows(uint32_t y0, uint32_t h)          /* the canvas: its rows y0 .. y0 + h - 1 */
+{
+    uint32_t x, y, n = 0, op = 0;
     const uint8_t *q = FMINI_SPLASH;
     uint8_t row[240], c = 0;
+    int32_t i, a = fa_spl_at(fa_spl_t), w = fa_spl_t <= FA_SPL_TURN ? 0 : fa_spl_t >= FA_SPL_END ? 30 : (int32_t)((fa_spl_t - FA_SPL_TURN) * 30u / FA_SPL_WAVE);
     memset(row, 0, sizeof row);
-    for (band = 0; band < 2u; band++) {
-        cv_begin(240, 120, 0);
-        cv_oy = -(int32_t)band * 120;
-        for (y = band * 120u; y < band * 120u + 120u; y++)
-            for (x = 0; x < 240u; x++) {                  /* (packed: tools/gen_splash.py pack) */
-                if (!n) {
-                    op = *q++;
-                    n = op < 128u ? op + 1u : (op & 63u) + 1u;
-                }
-                n--;
-                c = op < 128u ? row[x] : op < 192u ? c : *q++;
-                row[x] = c;
-                cv_pset((int32_t)x, (int32_t)y, FMINI_SPLASH_PAL[c]);
+    cv_begin(240, h, 0);
+    cv_oy = -(int32_t)y0;
+    for (y = 0; y < y0 + h; y++)
+        for (x = 0; x < 240u; x++) {                      /* (packed: tools/gen_splash.py pack; from the top always) */
+            if (!n) {
+                op = *q++;
+                n = op < 128u ? op + 1u : (op & 63u) + 1u;
             }
+            n--;
+            c = op < 128u ? row[x] : op < 192u ? c : *q++;
+            row[x] = c;
+            if (y >= y0)
+                cv_px[(y - y0) * 240u + x] = swap16(FMINI_SPLASH_PAL[c]);
+        }
+    for (i = 0; i <= 30; i++) {                           /* the scale */
+        int32_t b = -384 + i * 768 / 30, big = i % 3 == 0, r1 = big ? 1216 : 1176;
+        ak_line(120 * 16 + (AK_SN(b) * 1096 >> 15), 101 * 16 - (AK_CS(b) * 1096 >> 15), 120 * 16 + (AK_SN(b) * r1 >> 15), 101 * 16 - (AK_CS(b) * r1 >> 15),
+                big ? 29 : 19, b <= a ? AK_WH : AK_DIM);
+    }
+    ak_line(120 * 16 + (AK_SN(a) * 768 >> 15), 101 * 16 - (AK_CS(a) * 768 >> 15), 120 * 16 + (AK_SN(a) * 1040 >> 15), 101 * 16 - (AK_CS(a) * 1040 >> 15), 67, AK_ORG);
+    for (i = 0; i < w; i++)                               /* the wave: 30 px, 9 high */
+        ak_line((105 + i) * 16, 114 * 16 - (AK_SN(i * 1024 / 30) * 144 >> 15), (106 + i) * 16, 114 * 16 - (AK_SN((i + 1) * 1024 / 30) * 144 >> 15), 80, AK_ORG);
+}
+static void fa_splash_step(uint32_t t)                    /* what moved since the last one, and only that part of the screen */
+{
+    int32_t a0 = fa_spl_at(fa_spl_t), a1, x0, x1, y0, y1, k;
+    uint32_t p = fa_spl_t;
+    if (t > FA_SPL_END)
+        t = FA_SPL_END;
+    if (t < p + 20u && t < FA_SPL_END)
+        return;
+    if (p >= FA_SPL_END)
+        return;
+    fa_spl_t = (uint16_t)t;
+    a1 = fa_spl_at(t);
+    if (p >= FA_SPL_TURN) {
+        x0 = 101; x1 = 139; y0 = 101; y1 = 127;
+    } else {
+        x0 = y0 = 240;
+        x1 = y1 = 0;
+        for (k = 0; k < 6; k++) {                         /* the arc between the two, the knob's edge to the scale's end */
+            int32_t a = a0 + (a1 - a0) * (k >> 1) / 2, q = k & 1 ? 78 : 45, x = 120 + (AK_SN(a) * q >> 15), y = 101 - (AK_CS(a) * q >> 15);
+            x0 = x < x0 ? x : x0;
+            x1 = x > x1 ? x : x1;
+            y0 = y < y0 ? y : y0;
+            y1 = y > y1 ? y : y1;
+        }
+        x0 -= 4; x1 += 5; y0 -= 4; y1 += 5;
+        if (t > FA_SPL_TURN) {                            /* (a late step: the wave has begun) */
+            x0 = x0 < 101 ? x0 : 101;
+            x1 = x1 > 139 ? x1 : 139;
+            y1 = y1 > 127 ? y1 : 127;
+        }
+    }
+    fa_spl_rows((uint32_t)y0, (uint32_t)(y1 - y0));
+    cv_oy = 0;
+    ak_blit((uint32_t)x0, (uint32_t)y0, (uint32_t)(x1 - x0));
+}
+static void fa_splash(void)                               /* the whole of it: power-on (main.c, 3 s) and ABOUT; the version bottom right */
+{
+    uint32_t band;
+    for (band = 0; band < 2u; band++) {
+        fa_spl_rows(band * 120u, 120u);
         cv_text_on(232 - text_w(&AF_S, FMINI_VERSION), 220, &AF_S, FMINI_VERSION, AK_MU, AK_BG);
         cv_oy = 0;
         cv_blit(0, band * 120u);

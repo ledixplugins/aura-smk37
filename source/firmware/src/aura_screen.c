@@ -528,6 +528,56 @@ static void ak_contour(uint32_t pg, uint32_t cur, int32_t x, int32_t y, int32_t 
     j = (int32_t)(cur & 3u) + 1;
     ak_dot(X[j], Y[j], big);
 }
+/* a sine across the window, n turns from the phase ph, gain g (256: as high as a), what goes over a cut flat, in hot */
+static void ak_sine(int32_t x, int32_t yc, int32_t w, int32_t a, int32_t n, int32_t ph, int32_t g, int32_t t, uint16_t c, uint16_t hot)
+{
+    int32_t i, st = w > 100 ? 4 : 2, px = 0, py = 0, pf = 0;
+    for (i = 0; i <= w; i += st) {
+        int32_t v = (AK_SN(i * 1024 * n / w + ph) >> 7) * g / 256, f = v > 256 || v < -256, yy = yc * 16 - clamp(v, -256, 256) * a / 16;
+        if (i)
+            ak_line(px, py, (x + i) * 16, yy, t, f && pf ? hot : c);
+        px = (x + i) * 16;
+        py = yy;
+        pf = f;
+    }
+}
+/* an effect, by what it does to a note (orange): REVERB a tail that fades, DELAY its repeats, CHORUS the wave and its doubles,
+ * DRIVE the wave cut flat. The amount, and the effect's own DECAY, TIME, FEEDBACK, DEPTH */
+static void ak_effect(uint32_t e, int32_t x, int32_t yc, int32_t w, int32_t a, int big)
+{
+    static const uint8_t R[8] = {16, 11, 14, 9, 15, 12, 13, 10};    /* (the tail's grain) */
+    int32_t v = ak_ratio(6u, e), i, k, t = big ? 42 : 30, bw = big ? 8 : 4;
+    if (e == 0u) {
+        int32_t st = big ? 5 : 3, n = (w - bw) / st * (480 + ak_ratio(8u, 2u) * 52 / 100) / 1000, h0 = a * (250 + v * 3 / 4) / 1000;
+        for (i = 1; v && i < n; i++) {
+            int32_t u = (n - i) * 256 / n;
+            k = h0 * u * (u + 128) / 384 * R[i & 7] >> 12;
+            cv_rect(x + bw + i * st - (big ? 1 : 0), yc - k, big ? 3 : 2, 2 * k + 1, fa_mix(0, AK_WH, 60u + (uint32_t)u * 196u / 256u));
+        }
+    } else if (e == 1u) {
+        int32_t sp = w * (110 + ak_ratio(9u, 2u) * 22 / 100) / 1000, f = 90 + ak_ratio(9u, 3u) * 150 / 1000;
+        cv_rect(x, yc, w, 1, AK_LINE);
+        k = a * (150 + v * 85 / 100) / 1000;
+        for (i = sp; v && i + bw <= w && k > 0; i += sp, k = k * f >> 8)
+            cv_rrect(x + i, yc - k, bw, 2 * k + 1, k > 3 ? -bw / 2 : 0, AK_WH, 0);
+    } else if (e == 2u) {
+        int32_t d = 50 + ak_ratio(10u, 2u) * 130 / 1000, n = big ? 3 : 2;
+        uint16_t c = fa_mix(0, AK_ORG, v ? 60u + (uint32_t)v * 196u / 1000u : 0u);
+        if (v) {
+            ak_sine(x, yc, w, a - 3, n, -d, 256, t * 3 / 4, c, c);
+            ak_sine(x, yc, w, a - 3, n, d, 256, t * 3 / 4, c, c);
+        }
+        ak_sine(x, yc, w, a - 3, n, 0, 256, t, AK_WH, AK_WH);
+        return;
+    } else {
+        k = a - 3;
+        cv_rect(x, yc - k, w, 1, AK_LINE);
+        cv_rect(x, yc + k, w, 1, AK_LINE);
+        ak_sine(x, yc, w, k, big ? 3 : 2, 0, 190 + v * 11 / 10, t, AK_WH, AK_ORG);
+        return;
+    }
+    cv_rrect(x, yc - a, bw, 2 * a, -bw / 2, AK_ORG, 0);    /* the note */
+}
 static void ak_scope(uint32_t pg, uint32_t cur, int32_t x, int32_t y, int32_t w, int32_t h, int big)
 {
     int32_t i, k, t = big ? 42 : 30;
@@ -554,18 +604,8 @@ static void ak_scope(uint32_t pg, uint32_t cur, int32_t x, int32_t y, int32_t w,
             for (k = 0; k < 10; k++)
                 cv_rect(bx, y + h - (k + 1) * h / 10 + 1, bw, h / 10 - (big ? 2 : 1), on && v > k * 100 + 8 ? ((uint32_t)i == (cur & 3u) && cur < 8u ? AK_ORG : AK_WH) : AK_PAN);
         }
-    } else {                                              /* the effects: what comes after the note, by the amount */
-        static const uint8_t D[4] = {190, 172, 205, 150};
-        uint32_t e = pg == 6u ? cur & 3u : (pg - 8u) & 3u;
-        int32_t v = ak_ratio(6u, e), a = 100 + v * 9 / 10;
-        for (i = 0; i < 8; i++) {
-            int32_t b = a * h / 1000;
-            if (i && (!v || b < 2))
-                break;
-            cv_rrect(x + i * w / 8, y + h - b, big ? 14 : 5, b, b > 6 ? big ? -4 : -2 : 0, i ? AK_WH : AK_ORG, 0);
-            a = a * D[e] >> 8;
-        }
-    }
+    } else
+        ak_effect(pg == 6u ? cur & 3u : (pg - 8u) & 3u, x, y + h / 2, w, h / 2, big);
 }
 
 /* the page's lamps: their names and which are lit; the control (K6's place) each belongs to in at[] */
@@ -665,6 +705,28 @@ static int ak_time(uint32_t pg, uint32_t cur, char *b)
     return 1;
 }
 /* a main screen: pg a page (0..6) or an effect being edited (8..11), cur the control in hand */
+/* The pointer glides to its place when what it shows changes (another preset, page or control); a turn of the knob itself is
+ * followed at once. Only the knob's part of the screen is sent (157 x 140, ~29 ms of the bus against the whole screen's 77) */
+#define AK_GLIDE 300u                                     /* ms */
+static uint32_t ak_gk AURA_OWN;                           /* what the pointer shows: the preset, the page, the control */
+static uint32_t ak_gt AURA_OWN;                           /* since when it moves */
+static int16_t ak_g0 AURA_OWN, ak_g1 AURA_OWN, ak_gn AURA_OWN;    /* from, to, now: 0..1000 */
+static uint8_t ak_gs AURA_OWN;                            /* 0 still, 1 to begin, 2 moving */
+static uint8_t ak_part AURA_OWN;                          /* only the knob's part is being drawn */
+static uint8_t ak_vis AURA_OWN, ak_vpg AURA_OWN, ak_vcur AURA_OWN;    /* a main screen is up, and which */
+static int32_t ak_glide(uint32_t key, int32_t ratio)
+{
+    if (key != ak_gk) {
+        ak_gk = key;
+        ak_g0 = ak_gn;
+        ak_gs = ak_gn != ratio;
+    } else if (ratio != ak_g1)
+        ak_gs = 0;
+    ak_g1 = (int16_t)ratio;
+    if (!ak_gs)
+        ak_gn = (int16_t)ratio;
+    return ak_gn;
+}
 static void ak_page(uint32_t pg, uint32_t cur)
 {
     static const char *const WN[3] = {"WAVE 1", "WAVE 2", "WAVE 3"};
@@ -676,8 +738,13 @@ static void ak_page(uint32_t pg, uint32_t cur)
     int sw = 0, wv = pg == 1u && cur >= 4u && cur < 7u, lev = pg < 7u && pg != 1u && pg != 6u && cur >= 4u;
     if (pg == 6u && cur >= 4u)                            /* (EDIT, the effects' own pop-ups: its effect) */
         cur &= 3u;
-    ak_top();
-    ak_names(pg >= 8u ? 6u : pg);
+    ak_vis = 1;
+    ak_vpg = (uint8_t)pg;
+    ak_vcur = (uint8_t)cur;
+    if (!ak_part) {
+        ak_top();
+        ak_names(pg >= 8u ? 6u : pg);
+    }
     if (lev) {
         lb = ak_extra(pg, cur, &up, &dn, &sw);
         str_cpy(val, sw ? up : dn, 16);
@@ -693,12 +760,15 @@ static void ak_page(uint32_t pg, uint32_t cur)
     }
     n = ak_lamps(pg, cur, s, on, at, tb);
     secs = ak_time(pg, cur, tm);
+    if (lev || fa_view)
+        ak_gk = ~0u;
     if (!fa_view) {                                       /* KNOB: the control at the left, the window and the lamps at the right */
         if (lev) {
             ak_key(22, 80, dn, up, sw);
         } else {
             const fmgf_t *f = fmg_field(pg, cur);
             int32_t sv = pg < 7u && cur < 4u && ak_moved(pg, cur, ratio) ? ak_sv[pg][cur] : -1;
+            ratio = ak_glide((uint32_t)TSEL->preset << 16 | pg << 8 | cur, ratio);
             if (wv) {
                 ak_scale(79, 124, 54, 16, ratio, 0, 7, 0, -1);
                 for (i = 0; i < 7u; i++) {                /* the seven waves where the pointer finds them */
@@ -716,6 +786,8 @@ static void ak_page(uint32_t pg, uint32_t cur)
         }
         if (secs || cur > 3u)                             /* (the four knobs have their names on the plate) */
             ak_ctext(lev ? 80 : 79, lev ? 172 : 178, &AF_P, secs ? tm : lb, secs ? AK_ORG : AK_WH, AK_BG);
+        if (ak_part)
+            return;
         ak_glass(158, 56, 75, 62);
         ak_scope(pg, cur, 164, 65, 62, 45, 0);
         for (i = 0; i < n; i++)
@@ -738,4 +810,44 @@ static void ak_page(uint32_t pg, uint32_t cur)
             ak_rtext(226, 94, &AF_X, pg == 9u ? "SCALE TAP   FX NEXT" : "FX NEXT", AK_MU, 0);
     }
     ak_cols(pg, cur);
+}
+
+/* the canvas's columns x .. x + w - 1 to the screen, its first row at y */
+static void ak_blit(uint32_t x, uint32_t y, uint32_t w)
+{
+    uint32_t i, j;
+    for (j = 0; j < cv_h; j++)
+        for (i = 0; i < w; i++)
+            cv_px[j * w + i] = cv_px[j * cv_w + x + i];
+    lcd_blit(x, y, w, cv_h, cv_px);
+}
+
+/* one step of the glide, when nothing else is to be drawn */
+static void ak_step(void)
+{
+    uint32_t t, band;
+    if (!ak_gs || !ak_vis)
+        return;
+    if (ak_gs == 1u) {
+        ak_gs = 2;
+        ak_gt = fm1_ms;
+        return;
+    }
+    t = fm1_ms - ak_gt;
+    if (t >= AK_GLIDE) {
+        ak_gs = 0;
+        ak_gn = ak_g1;
+    } else {                                              /* fast, then softly to its place */
+        int32_t u = (int32_t)((AK_GLIDE - t) * 256u / AK_GLIDE);
+        ak_gn = (int16_t)(ak_g1 - (ak_g1 - ak_g0) * (u * u * u >> 16) / 256);
+    }
+    ak_part = 1;
+    for (band = 0; band < 2u; band++) {
+        cv_begin(240, 70, AK_BG);
+        cv_oy = -48 - (int32_t)band * 70;
+        ak_page(ak_vpg, ak_vcur);
+        cv_oy = 0;
+        ak_blit(0, 48u + band * 70u, 157);
+    }
+    ak_part = 0;
 }

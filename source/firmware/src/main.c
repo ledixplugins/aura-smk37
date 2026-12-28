@@ -336,10 +336,14 @@ static void fm1_main(void)
 #endif
 #if FELUCCA_FMINI_ONLY
     for (ms = 0; ms < 3000u; ms += 10u) {     /* the splash: 3 s (since power-on's work above ran under it, the rest of it) */
+        uint32_t t = fm1_ms;
+        fa_splash_step(ms);                   /* its opening, inside the 10 ms: the pot is followed as ever */
+        t = fm1_ms - t;
+        fm1_delay_ms(t < 10u ? 10u - t : 0u);
 #else
     for (ms = 0; ms < 400u; ms += 10u) {      /* the splash; the pot followed (MIDI IN plays under it) */
-#endif
         fm1_delay_ms(10);
+#endif
         master_poll();
     }
     kb_boot_hold = 0;

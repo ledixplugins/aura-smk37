@@ -371,8 +371,13 @@ static void web_ms(void)
         }
         web_half ^= 1u;
     }
-    if (!web_booted || (int32_t)(fm1_ms - web_boot_ms) < 0)
+    if (!web_booted || (int32_t)(fm1_ms - web_boot_ms) < 0) {
+#if FELUCCA_FMINI_ONLY
+        if (web_booted && web_boot_ms - fm1_ms <= 3000u)
+            fa_splash_step(3000u - (web_boot_ms - fm1_ms));    /* main.c: the splash's opening */
+#endif
         return;
+    }
     if (web_boot_ms) {                                    /* main.c: the splash goes, the loop starts */
         web_boot_ms = 0;
         kb_boot_hold = 0;

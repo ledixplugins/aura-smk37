@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# AURA Keys: draws the power-on picture assets/aura-splash.png (the mark, dark A and orange wave, engraved on the aluminium knob).
+# AURA Keys: draws the power-on picture assets/aura-splash.png: the dark A engraved on the aluminium knob, and the name. What moves
+# over it (the scale, the pointer, the orange wave) is drawn by fmini_app.c fa_spl_rows, with this centre and radius.
 import math, pathlib
 from PIL import Image, ImageDraw, ImageFont
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -37,9 +38,6 @@ def ray(a, r0, r1, w, col, ends=False):
     stroke([(cx + r * math.sin(a), cy - r * math.cos(a)) for r in (r0, r1)], w, col, ends)
 
 
-for i in range(31):                                  # the scale: 270 degrees, lit up to the pointer
-    big = i % 3 == 0
-    ray(math.radians(-135 + 9 * i), R + 14.5, R + (22 if big else 19.5), 1.8 if big else 1.2, WH if i <= 15 else (92, 88, 84))
 disc(cx, cy + 4, R + 10, (0, 0, 0))
 px = im.load()
 for y in range(int((cy - R - 11) * S), int((cy + R + 11) * S)):      # the skirt, lit from above left
@@ -62,13 +60,9 @@ for y in range(int((cy - R - 1) * S), int((cy + R + 1) * S)):        # the cap, 
             elif 6 < r < R - 3 and (r * S) % (2.4 * S) < S:
                 g *= .94
             px[x, y] = (round(g), round(g * .996), round(g * .985))
-ray(0, R - 6, R + 11, 4.2, OR, True)
 A = [(95, 130), (120, 74), (145, 130)]               # the mark
 stroke(A, 11, INK, False)
 d.polygon([(120 * S, 61.7 * S), ((120 - 5.02) * S, (74 - 2.24) * S), (120 * S, 80 * S), ((120 + 5.02) * S, (74 - 2.24) * S)], fill=INK)
-wave = [(105 + 30 * u / 90, 114 - 9 * math.sin(u / 90 * math.tau)) for u in range(91)]
-for x, y in wave:
-    disc(x, y, 2.5, OR)
 f = ImageFont.truetype(str(root / "assets/fonts/InterTight[wght].ttf"), 25 * S); f.set_variation_by_axes([700])
 sp, t = 2.2 * S, "AURA KEYS"
 x = W / 2 - (sum(d.textlength(c, font=f) + sp for c in t) - sp) / 2
