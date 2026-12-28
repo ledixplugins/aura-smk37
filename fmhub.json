@@ -1,5 +1,5 @@
 {
-  "what": "A stage synth for the SMK-37 Pro, based on FMini-1: three oscillators, ladder filter, mono or up to 12-voice poly, effects, arpeggiator and 64-step sequencer. 28 ready-to-play sounds, from deep subs and basses to lead and arp. No computer needed. Web installer, editor and virtual keyboard.",
+  "what": "A stage synth for the SMK-37 Pro, based on FMini-1: 19 endless pads for worship and ambient, two drum kits on the pads and 28 ready-to-play sounds. Three oscillators, ladder filter, up to 12-voice poly, effects, arpeggiator and 64-step sequencer. Plays with no computer.",
   "displayname": "AURA Keys",
   "author": "Thiago R. Galvão (Ledix Plugins)",
   "kinds": [
@@ -14,8 +14,10 @@
   "cheat": "https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/",
   "image": "docs/card.png",
   "color": "#FFAB2E",
-  "sounds": "CC0: Versilian Studios VSCO-2 CE and VCSL by Sam Gossner (the sample-engine source material); the 28 presets, the 19 pads and the two drum kits are my own work",
+  "sounds": "CC0: Versilian Studios VSCO-2 CE and VCSL by Sam Gossner",
   "smk37": {
+    "what": "A stage synth for the SMK-37 Pro, based on FMini-1: 19 endless pads for worship and ambient, two drum kits on the pads and 28 ready-to-play sounds. Three oscillators, ladder filter, up to 12-voice poly, effects, arpeggiator and 64-step sequencer. Plays with no computer.",
+    "image": "docs/card.png",
     "install": "https://ledixplugins.com.br/firmware/aura-keys/instalador/",
     "guide": "https://ledixplugins.com.br/firmware/aura-keys/en/manual/"
   },

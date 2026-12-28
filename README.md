@@ -12,7 +12,7 @@ Free firmware by Ledix Plugins that turns the M-Vave SMK-37 Pro into a synthesiz
 [Editor](https://ledixplugins.com.br/firmware/aura-keys/editor/) ·
 [Video](https://ledixplugins.com.br/firmware/aura-keys/video/aura-keys.mp4)
 
-<img src="docs/card.png" width="360" alt="The AURA Keys filter page on the SMK-37 Pro screen">
+<img src="docs/card.png" width="360" alt="AURA Keys: the filter page on the SMK-37 Pro screen">
 
 - 28 ready-to-play sounds, from deep subs and basses to lead, pad and arp
 - Three oscillators, 24 dB ladder filter and two envelopes
