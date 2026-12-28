@@ -622,19 +622,25 @@ static const char *ak_extra(uint32_t pg, uint32_t cur, const char **up, const ch
     }
     return "FILTER MOD";
 }
-static void ak_lever(int32_t cx, int32_t cy, int up)
+/* a switch: a rocker key whose lit half is the choice, dn at the left, up at the right (as K7 turns); graphite while it is OFF */
+static void ak_key(int32_t x0, int32_t y0, const char *dn, const char *up, int on)
 {
-    const uint8_t *s = up ? LEVER_UP : LEVER_DN;
+    const uint16_t *c = on || dn[1] != 'F' ? KEY_ON : KEY_OFF;
+    const uint8_t *s = KEY_PX;
     int32_t x, y;
-    for (y = 0; y < LEVER_H; y++, s += LEVER_W) {
+    for (y = 0; y < KEY_H; y++, s += KEY_W) {
         uint16_t *p;
-        if ((uint32_t)(cy - LEVER_H / 2 + y + cv_oy) >= cv_h)
+        if ((uint32_t)(y0 + y + cv_oy) >= cv_h)
             continue;
-        p = cv_px + (uint32_t)(cy - LEVER_H / 2 + y + cv_oy) * cv_w + (uint32_t)(cx - LEVER_W / 2);
-        for (x = 0; x < LEVER_W; x++)
-            if (s[x])
-                p[x] = swap16(FA_RGB(s[x], s[x], s[x]));
+        p = cv_px + (uint32_t)(y0 + y + cv_oy) * cv_w + (uint32_t)x0;
+        for (x = 0; x < KEY_W; x++) {
+            uint32_t v = s[on ? KEY_W - 1 - x : x];
+            if (v)
+                p[x] = c[v];
+        }
     }
+    ak_ctext(x0 + 32, y0 + 62, &AF_M, dn, on ? AK_DIM : AK_WH, AK_BG);
+    ak_ctext(x0 + 84, y0 + 62, &AF_M, up, on ? AK_WH : AK_DIM, AK_BG);
 }
 
 /* a main screen: pg a page (0..6) or an effect being edited (8..11), cur the control in hand */
@@ -667,9 +673,7 @@ static void ak_page(uint32_t pg, uint32_t cur)
     n = ak_lamps(pg, cur, s, on, at, tb);
     if (!fa_view) {                                       /* KNOB: the control at the left, the window and the lamps at the right */
         if (lev) {
-            ak_ctext(80, 53, &AF_M, up, sw ? AK_WH : AK_DIM, AK_BG);
-            ak_lever(80, 117, sw);
-            ak_ctext(80, 159, &AF_M, dn, sw ? AK_DIM : AK_WH, AK_BG);
+            ak_key(22, 80, dn, up, sw);
         } else {
             const fmgf_t *f = fmg_field(pg, cur);
             int32_t sv = pg < 7u && cur < 4u && ak_moved(pg, cur, ratio) ? ak_sv[pg][cur] : -1;
