@@ -529,16 +529,24 @@ static void ak_contour(uint32_t pg, uint32_t cur, int32_t x, int32_t y, int32_t 
     ak_dot(X[j], Y[j], big);
 }
 /* a sine across the window, n turns from the phase ph, gain g (256: as high as a), what goes over a cut flat, in hot */
+static int32_t ak_sine_at(int32_t i, int32_t w, int32_t n, int32_t ph, int32_t g) { return (AK_SN(i * 1024 * n / w + ph) >> 5) * g >> 8; }    /* 1024: a */
 static void ak_sine(int32_t x, int32_t yc, int32_t w, int32_t a, int32_t n, int32_t ph, int32_t g, int32_t t, uint16_t c, uint16_t hot)
 {
-    int32_t i, st = w > 100 ? 4 : 2, px = 0, py = 0, pf = 0;
-    for (i = 0; i <= w; i += st) {
-        int32_t v = (AK_SN(i * 1024 * n / w + ph) >> 7) * g / 256, f = v > 256 || v < -256, yy = yc * 16 - clamp(v, -256, 256) * a / 16;
-        if (i)
-            ak_line(px, py, (x + i) * 16, yy, t, f && pf ? hot : c);
-        px = (x + i) * 16;
-        py = yy;
-        pf = f;
+    int32_t i, r, v0 = ak_sine_at(-1, w, n, ph, g), v = ak_sine_at(0, w, n, ph, g), v1, m = a * 16 + t / 2;
+    for (i = 0; i <= w; i++, v0 = v, v = v1) {            /* a column a pixel; as thick upright as its slope asks */
+        int32_t s, y, lo, hi;
+        v1 = ak_sine_at(i + 1, w, n, ph, g);
+        s = (clamp(v1, -1024, 1024) - clamp(v0, -1024, 1024)) * a >> 7;    /* 1/16 px a pixel */
+        s = s < 0 ? -s : s;
+        s = t / 2 * (s > 16 ? s + 6 : 16 + s * 3 / 8) / 16;
+        y = -clamp(v, -1024, 1024) * a >> 6;
+        lo = yc * 16 + (y - s < -m ? -m : y - s);
+        hi = yc * 16 + (y + s > m ? m : y + s);
+        for (r = lo >> 4; r <= hi >> 4; r++) {
+            int32_t k = (hi < (r + 1) * 16 ? hi : (r + 1) * 16) - (lo > r * 16 ? lo : r * 16);
+            if (k > 0)
+                ak_mix(x + i, r, v > 1024 || v < -1024 ? hot : c, (uint32_t)k * 16u);
+        }
     }
 }
 /* an effect, by what it does to a note (orange): REVERB a tail that fades, DELAY its repeats, CHORUS the wave and its doubles,
