@@ -19,21 +19,23 @@
  * Included by felucca.c before main.c. */
 #if FELUCCA_FMINI_ONLY
 #define FA_RGB(r, g, b) ((uint16_t)((((r) & 0xF8) << 8) | (((g) & 0xFC) << 3) | ((b) >> 3)))
-/* AURA Keys' colours (2.6.9, the owner's): graphite and aluminium; amber for what is selected or on, orange for a pointer or a warning */
-#define AK_BG FA_RGB(16, 16, 16)                         /* the screen */
-#define AK_PAN FA_RGB(32, 32, 32)                        /* a panel */
-#define AK_CARD FA_RGB(40, 40, 40)                       /* a small pop-up over the page, and its edge */
-#define AK_EDGE FA_RGB(88, 88, 88)
-#define AK_LINE FA_RGB(64, 64, 64)                       /* a rule, a switch when off, a page mark */
-#define AK_TICK FA_RGB(112, 108, 104)                    /* a scale's short marks */
-#define AK_ALU FA_RGB(200, 200, 200)                     /* aluminium: the chosen line or choice */
-#define AK_WH FA_RGB(248, 244, 232)                      /* warm white: values, names */
-#define AK_MU FA_RGB(184, 180, 176)                      /* secondary text: light enough for a stage */
-#define AK_AMB FA_RGB(240, 172, 64)
-#define AK_ORG FA_RGB(240, 100, 32)
-#define AK_FILL FA_RGB(72, 52, 24)                       /* under a curve */
-#define AK_INK FA_RGB(16, 16, 16)                        /* text on aluminium or amber */
-#define FA_OR AK_AMB                                     /* (the names the code below had) */
+/* AURA Keys' colours (3.0.0, the owner's): near black, aluminium, warm white and one colour, orange */
+#define AK_BG FA_RGB(8, 8, 8)                            /* the screen */
+#define AK_PAN FA_RGB(24, 24, 24)                        /* a value's plate, an empty cell */
+#define AK_CARD FA_RGB(32, 32, 32)                       /* a small pop-up over the page, and its edge */
+#define AK_EDGE FA_RGB(80, 80, 80)
+#define AK_LINE FA_RGB(48, 48, 48)                       /* a rule, the window's edge */
+#define AK_SOCK FA_RGB(32, 32, 32)                       /* round a lamp */
+#define AK_DIM FA_RGB(88, 84, 80)                        /* a mark or a lamp that is not lit */
+#define AK_ALU FA_RGB(216, 216, 216)                     /* aluminium: what is chosen */
+#define AK_WH FA_RGB(240, 236, 224)                      /* warm white: values, names */
+#define AK_MU FA_RGB(168, 164, 152)                      /* secondary text: light enough for a stage */
+#define AK_ORG FA_RGB(248, 104, 24)                      /* the pointer, a lamp, a warning */
+#define AK_HOT FA_RGB(248, 160, 88)                      /* a lit lamp's middle */
+#define AK_FILL FA_RGB(64, 28, 8)                        /* under a curve */
+#define AK_INK FA_RGB(16, 16, 16)                        /* text on aluminium */
+#define AK_ORG_INK FA_RGB(192, 64, 8)                    /* orange text on aluminium */
+#define FA_OR AK_ORG                                     /* (the names the code below had) */
 #define FA_WH AK_WH
 #define FA_CR AK_WH
 #define FA_MU AK_MU
@@ -78,8 +80,8 @@ static uint16_t fa_mix(uint16_t a, uint16_t b, uint32_t t)   /* a + (b - a) * t 
     return (uint16_t)(r << 11 | g << 5 | bl);
 }
 /* ------------------------------------------------------------- text --- */
-static int32_t fa_cap_y(const aafont_t *f) { return f == &AF_L ? AF_L_CAP_Y : f == &AF_N ? AF_N_CAP_Y : f == &AF_X ? AF_X_CAP_Y : f == &AF_S ? AF_S_CAP_Y : AF_M_CAP_Y; }
-static int32_t fa_cap_h(const aafont_t *f) { return f == &AF_L ? AF_L_CAP_H : f == &AF_N ? AF_N_CAP_H : f == &AF_X ? AF_X_CAP_H : f == &AF_S ? AF_S_CAP_H : AF_M_CAP_H; }
+static int32_t fa_cap_y(const aafont_t *f) { return f == &AF_O ? AF_O_CAP_Y : f == &AF_P ? AF_P_CAP_Y : f == &AF_Q ? AF_Q_CAP_Y : f == &AF_V ? AF_V_CAP_Y : f == &AF_Z ? AF_Z_CAP_Y : f == &AF_L ? AF_L_CAP_Y : f == &AF_N ? AF_N_CAP_Y : f == &AF_X ? AF_X_CAP_Y : f == &AF_S ? AF_S_CAP_Y : AF_M_CAP_Y; }
+static int32_t fa_cap_h(const aafont_t *f) { return f == &AF_O ? AF_O_CAP_H : f == &AF_P ? AF_P_CAP_H : f == &AF_Q ? AF_Q_CAP_H : f == &AF_V ? AF_V_CAP_H : f == &AF_Z ? AF_Z_CAP_H : f == &AF_L ? AF_L_CAP_H : f == &AF_N ? AF_N_CAP_H : f == &AF_X ? AF_X_CAP_H : f == &AF_S ? AF_S_CAP_H : AF_M_CAP_H; }
 #ifdef FMINI_DIAG
 static void fa_pc_text(int32_t cx, int32_t ytop, const aafont_t *f, const char *s, uint16_t fg, uint16_t bg)
 {
@@ -148,36 +150,10 @@ static void fa_val(char *s, int32_t ratio, const fmgf_t *f)
 }
 
 /* ------------------------------------------------------------ pages --- */
-/* the page's title (its name in FMG_PAGE stays as it was) */
-static const char *const FA_TITLE[FA_NPAGE] = {"Controllers", "Oscillators", "Mixer", "Filter", "Filter Contour", "Loudness Contour", "Effects"};
 #include "aura_screen.c"                                 /* the parts of the screens, and the seven pages */
 
 /* an effect's four knobs (the FX button), each with the name of what it sets */
-static void fa_fx_dialog(void)
-{
-    static const char *const T[4] = {"Reverb", "Delay", "Chorus", "Drive"};
-    uint32_t pg = 7u + fmg_fx, i;
-    char b[8] = {(char)('0' + fmg_fx), ' ', '/', ' ', '4', 0};
-    ak_title(T[(fmg_fx - 1u) & 3u], 150);
-    ak_rtext(228, 14, &AF_S, b, AK_MU, AK_BG);
-    for (i = 0; i < 4u; i++) {
-        const char *lb, *un;
-        char val[16];
-        int32_t ratio, cx = AK_KX(i);
-        uint32_t ic;
-        const fmgf_t *f = fmg_field(pg, i);
-        int hot = fmg_cur[pg] == i;
-        const aafont_t *vf;
-        fmg_card_at(pg, i, -1, &lb, val, &un, &ratio, &ic);
-        if (f->kind == FK_PAR || (f->kind == FK_GLB && GP[f->a].fmt == F_PCT))
-            fa_val(val, ratio, f);
-        vf = text_w(&AF_N, val) <= 56 ? &AF_N : text_w(&AF_M, val) <= 56 ? &AF_M : text_w(&AF_S, val) <= 57 ? &AF_S : &AF_X;
-        ak_dial(&DIAL, cx, 86, ratio < 0 ? 0 : ratio, hot, AK_BG);
-        ak_ctext(cx, 120 - fa_cap_h(vf) / 2, vf, val, hot ? AK_AMB : AK_WH, AK_BG);
-        ak_ctext(cx, 136, &AF_X, f->lb, hot ? AK_WH : AK_MU, AK_BG);
-    }
-    ak_hint(190, fmg_fx == 2u ? FA_K14 "  " FA_SCL "=TAP  FX=NEXT" : FA_K14 "  " FA_SEL "  " FA_ALG "  FX=NEXT");
-}
+static void fa_fx_dialog(void) { ak_page(7u + fmg_fx, fmg_cur[7u + fmg_fx] & 3u); }
 
 /* ------------------------------------------------------- presets --- */
 static uint8_t fa_base;                                   /* the factory patch last loaded (0..199): the one PRESETS goes on from, edited or not (an edit makes SLOT OWN) */
@@ -277,35 +253,30 @@ static int fa_msg_on(void) { return fa_msg_until && (int32_t)(fm1_ms - fa_msg_un
 static void fa_dialog(void)
 {
     uint32_t k = fa_sv_slot, i;
+    int fresh = k >= fb_count();                          /* past the list: NEW, nothing is lost */
+    const char *tg = fresh ? "NEW" : "OVERWRITE";
     char l[4];
-    const aafont_t *f = &AF_L;
-    int32_t x = 0;
+    int32_t x;
     fa_slot_num(l, k);
     ak_title("Save Preset", 216);
-    ak_text(12, 44, &AF_L, l, AK_AMB, AK_BG);             /* a preset: SAVE replaces it; AURA Keys: past the list, NEW */
-    if (k >= fb_count())
-        ak_text(12 + text_w(&AF_L, l) + 10, 54, &AF_M, "NEW", AK_MU, AK_BG);
-    else
-        ak_text(12 + text_w(&AF_L, l) + 10, 54, &AF_M, "OVERWRITE", AK_ORG, AK_BG);
-    for (i = 0; i < 12u; i++) {                           /* a name too wide for the line: the next size */
-        char c[2] = {fa_sv_name[i] && fa_sv_name[i] != ' ' ? fa_sv_name[i] : 'M', 0};
-        x += text_w(&AF_L, c);
-    }
-    if (x > 216)
-        f = &AF_N;
-    x = 12;                                               /* the name, letter by letter (each cell as wide as its letter), the cursor underlined */
-    for (i = 0; i < 12u; i++) {
+    ak_text(11, 50, &AF_Z, l, AK_WH, AK_BG);
+    x = 11 + text_w(&AF_Z, l) + 12;
+    cv_rrect(x, 52, text_w(&AF_M, tg) + 20, 24, -8, fresh ? AK_ORG : AK_PAN, AK_BG);
+    ak_text(x + 10, 58, &AF_M, tg, fresh ? AK_WH : AK_ORG, fresh ? AK_ORG : AK_PAN);
+    for (i = 0; i < 12u; i++) {                           /* the name, twelve places; the one in hand on aluminium */
         char c[2] = {fa_sv_name[i] ? fa_sv_name[i] : ' ', 0};
-        int32_t w = text_w(f, c), cw = c[0] == ' ' ? text_w(f, "M") : w;
-        int32_t lw = x + cw > 228 ? 228 - x : cw;         /* (the line stays inside the screen) */
-        if (lw > 0)
-            cv_rect(x, 122, lw, i == fa_sv_pos ? 3 : 1, i == fa_sv_pos ? AK_ORG : AK_LINE);
+        int hot = i == fa_sv_pos;
+        x = 12 + (int32_t)i * 18;
+        if (hot)
+            ak_alu(x - 1, 101, 19, 31, 5);
         if (c[0] != ' ')
-            ak_text(x + (cw - w) / 2, 116 - fa_cap_h(f), f, c, i == fa_sv_pos ? AK_AMB : AK_WH, AK_BG);
-        x += cw;
+            ak_ctext(x + 8, 109, &AF_Q, c, hot ? AK_INK : AK_WH, hot ? AK_ALU : AK_BG);
+        cv_rect(x + 1, 137, 15, hot ? 3 : 1, hot ? AK_ORG : AK_LINE);
     }
-    ak_ctext(120, 150, &AF_S, FA_PRS " SLOT   " FA_SEL "/" FA_ALG " NAME", AK_MU, AK_BG);
-    ak_ctext(120, 176, &AF_S, FA_SAV " = NEXT   ANY PAGE = CANCEL", AK_MU, AK_BG);
+    ak_text(12, 160, &AF_S, FA_SEL " POSITION    " FA_ALG " LETTER", AK_MU, AK_BG);
+    ak_text(12, 178, &AF_S, FA_PRS " SLOT    ANY PAGE CANCELS", AK_MU, AK_BG);
+    ak_alu(136, 200, 96, 30, 8);
+    ak_ctext(184, 209, &AF_M, fresh ? FA_SAV "  SAVE" : FA_SAV "  NEXT", AK_INK, AK_ALU);
 }
 
 /* a question: what would happen, to what, NO | YES (the choice in aluminium) */
@@ -313,16 +284,19 @@ static void fa_ask(const char *top, const char *what, const aafont_t *f, int yes
 {
     static const char *const BL[2] = {"NO", "YES"};
     uint32_t i;
-    ak_sign(120, 24, 13, 0);
-    ak_ctext(120, 48, text_w(&AF_L, top) > 228 ? &AF_N : &AF_L, top, AK_WH, AK_BG);
-    ak_ctext(120, f == &AF_L ? 82 : 86, f, what, AK_MU, AK_BG);
+    ak_sign(120, 34, 15, 0);
+    ak_ctext(120, 66, text_w(&AF_L, top) > 228 ? &AF_N : &AF_L, top, AK_WH, AK_BG);
+    ak_ctext(120, f == &AF_L ? 100 : 104, f, what, AK_MU, AK_BG);
     for (i = 0; i < 2u; i++) {
-        int32_t x = i ? 124 : 20;
-        uint16_t c = (i == 1u) == (yes != 0) ? AK_ALU : AK_PAN;
-        cv_rrect(x, 120, 96, 44, -8, c, AK_BG);
-        ak_ctext(x + 48, 131, &AF_L, BL[i], c == AK_ALU ? AK_INK : AK_WH, c);
+        int32_t x = i ? 124 : 16;
+        int hot = (i == 1u) == (yes != 0);
+        if (hot)
+            ak_alu(x, 142, 100, 46, 8);
+        else
+            cv_rrect(x, 142, 100, 46, -8, AK_PAN, AK_BG);
+        ak_ctext(x + 50, 155, &AF_L, BL[i], hot ? AK_INK : AK_WH, hot ? AK_ALU : AK_PAN);
     }
-    ak_ctext(120, 183, &AF_S, hint, AK_MU, AK_BG);
+    ak_ctext(120, 209, &AF_S, hint, AK_MU, AK_BG);
 }
 /* SAVE again: the question. NO is the default; ALGORITHM turns it to YES, SAVE on YES writes the slot, SAVE on NO
  * goes back to the name */
@@ -356,7 +330,7 @@ static void fa_restore_dialog(void)
     } else if (fb_rs_k == FB_RS_ALL)
         str_cpy(q, "28 FACTORY", 24);                   /* AURA Keys: 000..027 */
     if (fb_rs == FB_RS_OK) {                              /* accepted: the device is writing (a backup) or has reset */
-        ak_ctext(120, 74, &AF_L, fb_rs_k == FB_NSLOT ? "RESTORING" : "RESETTING", AK_AMB, AK_BG);
+        ak_ctext(120, 74, &AF_L, fb_rs_k == FB_NSLOT ? "RESTORING" : "RESETTING", AK_WH, AK_BG);
         ak_ctext(120, 112, &AF_M, q, AK_WH, AK_BG);
         ak_ctext(120, 160, &AF_S, "DO NOT TURN OFF", AK_MU, AK_BG);
         return;
@@ -406,9 +380,9 @@ static void fa_ar_dialog(void)
             param_format(track_desc(t, FA_AR_ID[i]), t->p[FA_AR_ID[i]], val, &un);
         else
             fmt_int(val, song.g[G_BPM]);
-        ak_row(35 + (int32_t)i * 25, 24, 224, FA_AR_LB[i], val, i == fa_ar_row);
+        ak_row(40 + (int32_t)i * 30, 28, 228, FA_AR_LB[i], val, i == fa_ar_row);
     }
-    ak_hint(194, FA_SEL "  " FA_ALG "  " FA_K14 "  ARP=CLOSE");
+    ak_hint(227, FA_SEL "  " FA_ALG "  " FA_K14 "  ARP=CLOSE");
 }
 
 /* the ARP button: a tap turns it on / off (on another screen, while it is on, a tap only opens the pop-up); held HOLD on / off.
@@ -548,8 +522,8 @@ static void fa_tp_draw(void)
     char b[8];
     ak_card(26, 52, 188, 116);
     fmt_int(b, song.g[G_BPM]);
-    ak_ctext(120, 66, &AF_L, b, AK_AMB, AK_CARD);
-    ak_ctext(120, 96, &AF_S, "BPM", AK_MU, AK_CARD);
+    ak_ctext(120, 64, &AF_Z, b, AK_WH, AK_CARD);
+    ak_ctext(120, 98, &AF_P, "BPM", AK_ORG, AK_CARD);
     ak_ctext(120, 126, &AF_S, "TAP TEMPO: button " FA_EDT, AK_WH, AK_CARD);
     ak_ctext(120, 147, &AF_X, FA_ALG "=TEMPO  OTHER KEY=CLOSE", AK_MU, AK_CARD);
 }
@@ -579,9 +553,9 @@ static void fa_sc_dialog(void)
             param_format(track_desc(t, FA_SC_ID[i]), t->p[FA_SC_ID[i]], val, &un);
         else
             fmt_int(val, song.g[G_BPM]);
-        ak_row(44 + (int32_t)i * 32, 28, 224, FA_SC_LB[i], val, i == fa_sc_row);
+        ak_row(44 + (int32_t)i * 40, 34, 228, FA_SC_LB[i], val, i == fa_sc_row);
     }
-    ak_hint(194, FA_SEL "  " FA_ALG "  " FA_K13 "  SEQ=CLOSE");
+    ak_hint(227, FA_SEL "  " FA_ALG "  " FA_K13 "  SEQ=CLOSE");
 }
 
 static void fa_seq_note(track_t *t, uint32_t note)
@@ -675,8 +649,8 @@ static void fa_seq_rest(int32_t s)
     }
 }
 
-/* the SEQUENCER: the whole screen. 64 cells, 8 by 8: grey = empty, amber = recorded, dark amber = a rest, white = the step that plays
- * now; while REC is armed the next cell blinks white */
+/* the SEQUENCER: the whole screen. 64 lamps, 8 by 8: dark = empty, orange = recorded, dark orange = a rest, white = the step that plays
+ * now; while REC is armed the next lamp blinks white; a bar under one: drums on it */
 static void fa_seq_dialog(void)
 {
     const track_t *t = TSEL;
@@ -685,8 +659,8 @@ static void fa_seq_dialog(void)
     uint32_t notes = 0;
     ak_title("Sequencer", 130);
     fmt_int(b, song.g[G_BPM]);
-    ak_rtext(228, 11, &AF_M, b, AK_AMB, AK_BG);
-    ak_rtext(222 - text_w(&AF_M, b), 14, &AF_X, "TEMPO", AK_MU, AK_BG);
+    ak_rtext(228, 9, &AF_V, b, AK_WH, AK_BG);
+    ak_rtext(222 - text_w(&AF_V, b), 15, &AF_X, "TEMPO", AK_MU, AK_BG);
     for (i = 0; i < len; i++)
         notes |= t->step[i].n;
 #if BOARD_SMK37
@@ -694,28 +668,33 @@ static void fa_seq_dialog(void)
         notes |= drums_pat[i];
 #endif
     for (i = 0; i < NSTEP; i++) {
-        int32_t x = 12 + (int32_t)(i % 8u) * 27 + (i % 8u > 3u ? 2 : 0), y = 34 + (int32_t)(i / 8u) * 19;
-        uint16_t c = AK_PAN;                              /* empty */
+        int32_t x = 22 + (int32_t)(i % 8u) * 28, y = 50 + (int32_t)(i / 8u) * 20;
+        uint16_t c = AK_SOCK;                             /* empty */
         if (i == now)
             c = AK_WH;
         else if (i < len && t->step[i].n)
-            c = AK_AMB;                                   /* recorded */
+            c = AK_ORG;                                   /* recorded */
         else if (fa_sq_rec && i == fa_sq_cur && fa_sq_blink())
             c = AK_WH;                                    /* the next slot of the take */
         else if (i < len && (notes || fa_sq_cur))
             c = AK_FILL;                                  /* a rest of the take (SELECT, 1.22.0) */
-        cv_rrect(x, y, 25, 15, -4, c, AK_BG);
+        if (c == AK_WH)
+            ak_stamp(AK_GLOW, 19, x, y, AK_WH);
+        ak_stamp(AK_CELL, 13, x, y, c);
 #if BOARD_SMK37
-        if (i < len && drums_pat[i])                      /* drums on it: a bar at its foot */
-            cv_rect(x + 5, y + 10, 15, 3, c == AK_WH || c == AK_AMB ? AK_INK : AK_WH);
+        if (i < len && drums_pat[i])                      /* drums on it */
+            cv_rect(x - 5, y + 8, 11, 2, AK_WH);
 #endif
     }
-    cv_rect(12, 190, 216, 1, AK_LINE);
+    cv_rect(0, 203, 240, 1, AK_LINE);
     str_cpy(b, fa_sq_rec ? "REC" : song.playing ? "PLAY" : "STOP", 5);
-    ak_disc(17, 203, 4, fa_sq_rec ? AK_ORG : song.playing ? AK_AMB : AK_LINE);
-    ak_text(28, 198, &AF_M, b, fa_sq_rec ? AK_ORG : AK_WH, AK_BG);
-    ak_rtext(228, 200, &AF_X, fa_sq_rec ? FA_SEL ": REST / BACK" : bk_drums() ? "HOLD REC TO CLEAR DRUMS" : "HOLD REC TO CLEAR", AK_MU, AK_BG);
-    ak_hint(223, "REC  PLAY  " FA_ALG "=TEMPO  SEQ=CLOSE");
+    ak_stamp(AK_CELL, 13, 19, 217, AK_SOCK);
+    if (fa_sq_rec || song.playing)
+        ak_stamp(AK_GLOW, 19, 19, 217, AK_ORG);
+    ak_stamp(AK_LAMP, 9, 19, 217, fa_sq_rec || song.playing ? AK_HOT : AK_DIM);
+    ak_text(32, 212, &AF_M, b, AK_WH, AK_BG);
+    ak_rtext(228, 210, &AF_X, fa_sq_rec ? FA_SEL ": REST / BACK" : bk_drums() ? "HOLD REC TO CLEAR DRUMS" : "HOLD REC TO CLEAR", AK_MU, AK_BG);
+    ak_rtext(228, 224, &AF_X, "REC  PLAY  " FA_ALG "=TEMPO  SEQ=CLOSE", AK_MU, AK_BG);
 }
 
 /* the keys of the notes that sound (the arpeggio, the sequence, MIDI): lit like the keys held */
@@ -741,18 +720,23 @@ static uint32_t fa_sound_keys(void)
  * MIDI CLOCK (OFF by default: the internal clock, or USB / TRS) makes the ARP and the SEQ follow that input's MIDI clock. */
 #define FA_NPG 47u                                        /* the controls of the seven screens (FMG_PAGE: 8+8+9+6+4+4+8; CTRL's VOICES has no CC) */
 #define FA_NCC (FA_NPG + FA_AR_N)                         /* .. and the ARP pop-up's six lines */
+#ifndef FA_VIEW_ROW
+#define FA_VIEW_ROW 1u                                    /* 0: a build without SCREEN VIEW, whose menus are 2.6.9's (the comparison of the two) */
+#endif
 static uint8_t fa_gl;                                     /* 0 closed, 1 the list, 2 MIDI CC, 3 ABOUT */
 #if BOARD_SMK37
-#define FA_GL_N 8u                                        /* GLOBAL's rows: the SMK-37 has PEDAL POLARITY (4) before FACTORY RESET */
+#define FA_GL_N (8u + FA_VIEW_ROW)                                        /* GLOBAL's rows: the SMK-37 has PEDAL POLARITY (4) before FACTORY RESET */
 #define FA_GL_PED 4u
-#define FA_GL_FR 5u
-#define FA_GL_SUP 6u
-#define FA_GL_ABT 7u
+#define FA_GL_VIEW 5u                                     /* SCREEN VIEW: KNOB, WAVE (AURA Keys 3.0.0) */
+#define FA_GL_FR (5u + FA_VIEW_ROW)
+#define FA_GL_SUP (6u + FA_VIEW_ROW)
+#define FA_GL_ABT (7u + FA_VIEW_ROW)
 #else
-#define FA_GL_N 7u
-#define FA_GL_FR 4u
-#define FA_GL_SUP 5u
-#define FA_GL_ABT 6u
+#define FA_GL_N (7u + FA_VIEW_ROW)
+#define FA_GL_VIEW 4u
+#define FA_GL_FR (4u + FA_VIEW_ROW)
+#define FA_GL_SUP (5u + FA_VIEW_ROW)
+#define FA_GL_ABT (6u + FA_VIEW_ROW)
 #endif
 static uint8_t fa_gl_row;                                 /* GLOBAL (fa_gl 1): 0 MIDI SETTINGS, 1 TUNING, 2 TRANSPOSE, 3 NOTE PRIORITY,
                                                            * 4 FACTORY RESET (fa_gl 8: its question), 5 SUPPORT, 6 ABOUT;
@@ -816,6 +800,7 @@ static void fa_cfg_defaults(void)                         /* GLOBAL's settings a
     fm_bend_mode = 0;
     fm_vel_sens = 0;
     fm_bt = 0;
+    fa_view = 0;
     fa_clk = 0;
     glo_note_prio = 0;                      /* LAST: the default (2.6.3) */
     sus_rev = 0;                            /* PEDAL POLARITY: NORMAL */
@@ -861,6 +846,9 @@ static void fa_cfg_load(void)
         }
         /* (the FX settings are not read back: each factory patch carries its own, a saved one and the autosave theirs) */
         fm_bt = 0;
+        {   uint32_t vb = FA_VIEW_ROW ? *fa_cfg_byte(25u + FA_NCC) : 0xFFu;   /* SCREEN VIEW: 0x90 | 0 KNOB, 1 WAVE; anything else: KNOB */
+            fa_view = (vb & 0xFEu) == 0x90u ? (uint8_t)(vb & 1u) : 0u;
+        }
         for (i = 0; i < FA_NCC; i++) {
             uint32_t c = *fa_cfg_byte(4u + i);
             fa_cc[i] = (uint8_t)(fa_cc_valid(c) ? c : FA_CC0[i]);
@@ -892,6 +880,8 @@ static void fa_cfg_save(void)
     *fa_cfg_byte(22u + FA_NCC) = smk_out_ch;
     *fa_cfg_byte(24u + FA_NCC) = (uint8_t)(0xE0u | sus_rev);
 #endif
+    if (FA_VIEW_ROW)
+        *fa_cfg_byte(25u + FA_NCC) = (uint8_t)(0x90u | fa_view);
     {
         static const uint8_t GID[4] = {G_RSIZE, G_DRREV, G_CRATE, G_DRLVL};
         for (i = 0; i < 4u; i++)
@@ -1162,24 +1152,24 @@ static void fa_mon_dialog(void)
 #endif
     ak_rtext(228, 14, &AF_S, hd, AK_MU, AK_BG);
     if (!total)
-        ak_ctext(120, 106, &AF_M, "WAITING FOR MIDI", AK_MU, AK_BG);
+        ak_ctext(120, 118, &AF_M, "WAITING FOR MIDI", AK_MU, AK_BG);
     fa_mon_clamp();
     for (k = 0; k < MON_SHOW && fa_mon_off + k < total; k++) {   /* row k = the message fa_mon_off + k back; the newest at the bottom */
         uint32_t src, age = fa_mon_off + k, pkt = midi_mon_get(age, &src);
-        int32_t y = 170 - 18 * (int32_t)k;
+        int32_t y = 204 - 20 * (int32_t)k;
         fa_mon_line(pkt, src, l, r);
-        ak_text(12, y, &AF_S, l, age == 0u ? AK_AMB : AK_MU, AK_BG);
-        ak_rtext(218, y, &AF_S, r, age == 0u ? AK_AMB : AK_WH, AK_BG);
+        ak_text(12, y, &AF_S, l, age == 0u ? AK_ORG : AK_MU, AK_BG);
+        ak_rtext(218, y, &AF_S, r, age == 0u ? AK_ORG : AK_WH, AK_BG);
     }
     if (total > MON_SHOW) {                               /* the scroll bar: the track, and the thumb where the window is */
-        int32_t th = (int32_t)(136u * MON_SHOW / total), tp;
+        int32_t th = (int32_t)(164u * MON_SHOW / total), tp;
         if (th < 8)
             th = 8;
-        tp = 43 + (int32_t)((136 - th) * (fa_mon_max() - fa_mon_off) / (fa_mon_max() ? fa_mon_max() : 1u));
-        cv_rect(226, 43, 3, 136, AK_LINE);
+        tp = 48 + (int32_t)((164 - th) * (fa_mon_max() - fa_mon_off) / (fa_mon_max() ? fa_mon_max() : 1u));
+        cv_rect(226, 48, 3, 164, AK_LINE);
         cv_rect(226, tp, 3, th, AK_ALU);
     }
-    ak_hint(194, FA_SEL ": SCROLL   " FA_ALG "/KEY: BACK");
+    ak_hint(227, FA_SEL ": SCROLL   " FA_ALG "/KEY: BACK");
 }
 
 /* GLOBAL > FACTORY RESET (2.5.3, the owner's): the question, as SAVE's OVERWRITE one. NO is the default; ALGORITHM
@@ -1197,7 +1187,7 @@ static void fa_support_dialog(void)
     const int32_t qx = 77, qy = 34;                       /* the white square: 25 modules of 3 px + a 2-module margin */
     int32_t r, c;
     cv_rect(0, 0, 240, 240, AK_BG);
-    ak_ctext(120, 6, &AF_N, "AURA KEYS", AK_AMB, AK_BG);
+    ak_ctext(120, 6, &AF_Q, "AURA KEYS", AK_WH, AK_BG);
     ak_ctext(120, 25, &AF_X, "Ledix Plugins", AK_WH, AK_BG);
     cv_rect(qx, qy, 87, 87, FA_RGB(255, 255, 255));
     for (r = 0; r < 25; r++) {
@@ -1233,7 +1223,7 @@ static void fa_pset_rows(void)                           /* PRESET SETTINGS: its
         uint32_t ic = 0;
         val[0] = '\0';
         fmg_card_at(7u, i, -1, &lb, val, &un, &ratio, &ic);
-        ak_row(35 + (int32_t)i * 30, 27, 224, lb, val, fmg_cur[7] == i);
+        ak_row(42 + (int32_t)i * 35, 31, 228, lb, val, fmg_cur[7] == i);
     }
 }
 
@@ -1243,12 +1233,12 @@ static void fa_gl_dialog(void)
     if (fa_gl == 7u) {                                    /* PRESET SETTINGS (over FILT) */
         ak_title("Preset Settings", 216);
         fa_pset_rows();
-        ak_hint(194, FA_SEL "  " FA_ALG "  " FA_EDT "=BACK");
+        ak_hint(227, FA_SEL "  " FA_ALG "  " FA_EDT "=BACK");
         return;
     }
     if (fa_gl == 1u) {
         ak_title("Global", 216);
-        ak_row(30, 20, 224, "MIDI SETTINGS", ">", fa_gl_row == 0u);
+        ak_row(37, 20, 228, "MIDI SETTINGS", ">", fa_gl_row == 0u);
         {   char tn[12], tr[8];
             fmt_int(tn, fa_tune_hz);
             str_cpy(tn + str_len(tn), " HZ", 4);
@@ -1260,45 +1250,47 @@ static void fa_gl_dialog(void)
                 fmt_int(tr + 1, -glo_transpose);
             } else
                 str_cpy(tr, "0", 8);
-            ak_row(50, 20, 224, "TUNING", tn, fa_gl_row == 1u);
-            ak_row(70, 20, 224, "TRANSPOSE", tr, fa_gl_row == 2u);
+            ak_row(58, 20, 228, "TUNING", tn, fa_gl_row == 1u);
+            ak_row(79, 20, 228, "TRANSPOSE", tr, fa_gl_row == 2u);
         }
-        ak_row(90, 20, 224, "NOTE PRIORITY", glo_note_prio == 2u ? "HIGH" : glo_note_prio == 0u ? "LAST" : "LOW", fa_gl_row == 3u);
+        ak_row(100, 20, 228, "NOTE PRIORITY", glo_note_prio == 2u ? "HIGH" : glo_note_prio == 0u ? "LAST" : "LOW", fa_gl_row == 3u);
 #if BOARD_SMK37
-        ak_row(30 + 20 * (int32_t)FA_GL_PED, 20, 224, "PEDAL POLARITY", sus_rev ? "REVERSE" : "NORMAL", fa_gl_row == FA_GL_PED);
+        if (FA_VIEW_ROW)
+            ak_row(37 + 21 * (int32_t)FA_GL_VIEW, 20, 228, "SCREEN VIEW", fa_view ? "WAVE" : "KNOB", fa_gl_row == FA_GL_VIEW);
+        ak_row(37 + 21 * (int32_t)FA_GL_PED, 20, 228, "PEDAL POLARITY", sus_rev ? "REVERSE" : "NORMAL", fa_gl_row == FA_GL_PED);
 #endif
-        ak_row(30 + 20 * (int32_t)FA_GL_FR, 20, 224, "FACTORY RESET", ">", fa_gl_row == FA_GL_FR);
-        ak_row(30 + 20 * (int32_t)FA_GL_SUP, 20, 224, "CREDITS", ">", fa_gl_row == FA_GL_SUP);
-        ak_row(30 + 20 * (int32_t)FA_GL_ABT, 20, 224, "ABOUT", ">", fa_gl_row == FA_GL_ABT);
-        ak_hint(195, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK");
+        ak_row(37 + 21 * (int32_t)FA_GL_FR, 20, 228, "FACTORY RESET", ">", fa_gl_row == FA_GL_FR);
+        ak_row(37 + 21 * (int32_t)FA_GL_SUP, 20, 228, "CREDITS", ">", fa_gl_row == FA_GL_SUP);
+        ak_row(37 + 21 * (int32_t)FA_GL_ABT, 20, 228, "ABOUT", ">", fa_gl_row == FA_GL_ABT);
+        ak_hint(229, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK");
     } else if (fa_gl == 4u) {                             /* MIDI SETTINGS: the MIDI options, one folder down */
         ak_title("MIDI Settings", 216);
 #if BOARD_SMK37
-        ak_row(34, 21, 224, "MIDI OUT", FA_OUT[smk_out_mode % 3u], fa_gl_row == 0u);
+        ak_row(40, 25, 228, "MIDI OUT", FA_OUT[smk_out_mode % 3u], fa_gl_row == 0u);
         fmt_int(b, (int32_t)(smk_out_ch & 15u) + 1);
-        ak_row(56, 21, 224, "MIDI OUT CH", b, fa_gl_row == 1u);
+        ak_row(67, 25, 228, "MIDI OUT CH", b, fa_gl_row == 1u);
         if (fm_midi_ch)
             fmt_int(b, fm_midi_ch);
         else
             str_cpy(b, "ANY", 4);
-        ak_row(78, 21, 224, "MIDI IN CH", b, fa_gl_row == 2u);
-        ak_row(100, 21, 224, "MIDI IN CC", ">", fa_gl_row == 3u);
-        ak_row(122, 21, 224, "MIDI CLOCK", FA_CLK[fa_clk], fa_gl_row == 4u);
-        ak_row(144, 21, 224, "MIDI IN MONITOR", ">", fa_gl_row == 5u);
-        ak_row(166, 21, 224, "MIDI ONLY", trk[0].p[P_MUTE] ? "ON" : "OFF", fa_gl_row == FA_MS_MID);
+        ak_row(94, 25, 228, "MIDI IN CH", b, fa_gl_row == 2u);
+        ak_row(121, 25, 228, "MIDI IN CC", ">", fa_gl_row == 3u);
+        ak_row(148, 25, 228, "MIDI CLOCK", FA_CLK[fa_clk], fa_gl_row == 4u);
+        ak_row(175, 25, 228, "MIDI IN MONITOR", ">", fa_gl_row == 5u);
+        ak_row(202, 25, 228, "MIDI ONLY", trk[0].p[P_MUTE] ? "ON" : "OFF", fa_gl_row == FA_MS_MID);
 #else
-        ak_row(34, 21, 224, "MIDI IN", FA_SRC[fm_midi_src == 3u ? 2u : fm_midi_src & 1u], fa_gl_row == 0u);
+        ak_row(40, 25, 228, "MIDI IN", FA_SRC[fm_midi_src == 3u ? 2u : fm_midi_src & 1u], fa_gl_row == 0u);
         if (fm_midi_ch)
             fmt_int(b, fm_midi_ch);
         else
             str_cpy(b, "ALL", 4);
-        ak_row(56, 21, 224, "MIDI CHANNEL", b, fa_gl_row == 1u);
-        ak_row(78, 21, 224, "MIDI CC", ">", fa_gl_row == 2u);
-        ak_row(100, 21, 224, "MIDI CLOCK", FA_CLK[fa_clk], fa_gl_row == 3u);
-        ak_row(122, 21, 224, "MIDI MONITOR", ">", fa_gl_row == 4u);
-        ak_row(144, 21, 224, "MIDI ONLY", trk[0].p[P_MUTE] ? "ON" : "OFF", fa_gl_row == FA_MS_MID);
+        ak_row(67, 25, 228, "MIDI CHANNEL", b, fa_gl_row == 1u);
+        ak_row(94, 25, 228, "MIDI CC", ">", fa_gl_row == 2u);
+        ak_row(121, 25, 228, "MIDI CLOCK", FA_CLK[fa_clk], fa_gl_row == 3u);
+        ak_row(148, 25, 228, "MIDI MONITOR", ">", fa_gl_row == 4u);
+        ak_row(175, 25, 228, "MIDI ONLY", trk[0].p[P_MUTE] ? "ON" : "OFF", fa_gl_row == FA_MS_MID);
 #endif
-        ak_hint(195, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK");
+        ak_hint(229, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK");
     } else {                                              /* MIDI CC: a window of six lines on the list, a scroll bar */
         uint32_t top = fa_cc_i < 3u ? 0u : fa_cc_i - 3u, k;
         if (top + 6u > FA_NCC)
@@ -1312,19 +1304,19 @@ static void fa_gl_dialog(void)
             uint32_t n = top + k;
             const char *tag;
             char nm[16], cc[8];
-            int32_t y = 34 + (int32_t)k * 25;
+            int32_t y = 40 + (int32_t)k * 29;
             int hot = n == fa_cc_i;
             fa_ctl_name(n, &tag, nm);
             if (fa_cc[n])
                 fmt_int(cc, fa_cc[n]);
             else
                 str_cpy(cc, "OFF", 4);
-            ak_row(y, 24, 212, "", cc, hot);
-            ak_text(16, y + 9, &AF_X, tag, hot ? AK_INK : AK_MU, hot ? AK_ALU : AK_BG);
-            ak_text(54, y + 6, &AF_M, nm, hot ? AK_INK : AK_WH, hot ? AK_ALU : AK_BG);
+            ak_row(y, 27, 214, "", cc, hot);
+            ak_text(15, y + 10, &AF_X, tag, hot ? AK_INK : AK_MU, hot ? AK_ALU : AK_BG);
+            ak_text(54, y + 8, &AF_M, nm, hot ? AK_INK : AK_WH, hot ? AK_ALU : AK_BG);
         }
         {   /* the scroll bar: the track of the list, the thumb the six lines in view */
-            const int32_t ty = 36, th = 146;
+            const int32_t ty = 41, th = 170;
             int32_t thumb = (int32_t)(6u * (uint32_t)th / FA_NCC), at;
             if (thumb < 12)
                 thumb = 12;
@@ -1332,7 +1324,7 @@ static void fa_gl_dialog(void)
             cv_rect(227, ty, 3, th, AK_LINE);
             cv_rect(227, ty + at, 3, thumb, AK_ALU);
         }
-        ak_ctext(120, 193, &AF_S, "MIDI LEARN: SEND A CC   " FA_ALG " = CC", AK_AMB, AK_BG);
+        ak_ctext(120, 222, &AF_S, "MIDI LEARN: SEND A CC   " FA_ALG " = CC", AK_ORG, AK_BG);
     }
 }
 
@@ -1369,13 +1361,13 @@ static int32_t fa_near(int32_t k, int32_t d)
 #endif
     return m > 0 ? ((k + d) % m + m) % m : -1;
 }
-static void fa_pp_near(int32_t k, int32_t y, uint16_t c)
+static void fa_pp_near(int32_t k, int32_t y, int far)     /* (the farther ones smaller and darker: a drum that turns) */
 {
     char num[8];
     const char *nm = ENGINES[ENGI_FMINI]->presets[k].name;
     fa_slot_num(num, (uint32_t)k);
-    ak_text(20, y + 3, &AF_S, num, AK_MU, AK_BG);
-    ak_text(56, y, text_w(&AF_N, nm) > 172 ? &AF_M : &AF_N, nm, c, AK_BG);
+    ak_text(18, far ? y : y + 3, far ? &AF_X : &AF_S, num, AK_DIM, AK_BG);
+    ak_text(54, y, far ? &AF_S : text_w(&AF_N, nm) > 176 ? &AF_M : &AF_N, nm, far ? FA_RGB(112, 108, 104) : AK_MU, AK_BG);
 }
 static void fa_pp_draw(void)
 {
@@ -1405,16 +1397,16 @@ static void fa_pp_draw(void)
     if (c == k || c == a || c == b || c == d)
         c = -1;
     if (c >= 0)
-        fa_pp_near(c, 20, AK_MU);
+        fa_pp_near(c, 18, 1);
     if (a >= 0)
-        fa_pp_near(a, 52, AK_WH);
-    cv_rrect(8, 82, 224, 76, -8, AK_ALU, AK_BG);
-    ak_text(20, 94, &AF_M, num, AK_INK, AK_ALU);
-    ak_text(19, f == &AF_L ? 119 : 122, f, nm, AK_INK, AK_ALU);
+        fa_pp_near(a, 48, 0);
+    ak_alu(6, 82, 228, 76, 8);
+    ak_text(18, 94, &AF_M, num, AK_ORG_INK, AK_ALU);
+    ak_text(17, f == &AF_L ? 119 : 122, f, nm, AK_INK, AK_ALU);
     if (b >= 0)
-        fa_pp_near(b, 173, AK_WH);
+        fa_pp_near(b, 177, 0);
     if (d >= 0)
-        fa_pp_near(d, 205, AK_MU);
+        fa_pp_near(d, 212, 1);
 #if BOARD_SMK37
     if (bk_on) {                                          /* banks mode: the bank and the place in it, top right of the preset */
         char tg[24];
@@ -1428,7 +1420,7 @@ static void fa_pp_draw(void)
             tg[n++] = (char)('0' + bk_cnt[bk_cur]);
         }
         tg[n] = 0;
-        ak_rtext(220, 94, &AF_M, tg, AK_INK, AK_ALU);
+        ak_rtext(222, 94, &AF_M, tg, AK_INK, AK_ALU);
     }
 #endif
 }
@@ -1514,12 +1506,12 @@ static void fa_battery(int32_t xr, int32_t y)
     cv_rect(x + 23, y + 3, 2, 4, ink);
     for (i = 0; i < bars; i++)
         cv_rect(x + 2 + (int32_t)i * 5, y + 2, 4, 6, lit);
-    if (st & 16u) {                                          /* the bolt over the bars: rows of {y, x0, x1} in the body, a dark edge, then an orange core */
+    if (st & 16u) {                                          /* the bolt over the bars: rows of {y, x0, x1} in the body, a dark edge, then an orange core (white when the last bar is orange) */
         static const uint8_t R[7][3] = {{1, 12, 13}, {2, 11, 12}, {3, 10, 11}, {4, 9, 12}, {5, 10, 11}, {6, 9, 10}, {7, 8, 9}};
         for (i = 0; i < 7u; i++)
             cv_rect(x + (int32_t)R[i][1] - 1, y + (int32_t)R[i][0], (int32_t)(R[i][2] - R[i][1]) + 3, 1, FA_BGF);
         for (i = 0; i < 7u; i++)
-            cv_rect(x + (int32_t)R[i][1], y + (int32_t)R[i][0], (int32_t)(R[i][2] - R[i][1]) + 1, 1, FA_OR);
+            cv_rect(x + (int32_t)R[i][1], y + (int32_t)R[i][0], (int32_t)(R[i][2] - R[i][1]) + 1, 1, st & 8u ? AK_WH : AK_ORG);
     }
 }
 
@@ -1539,62 +1531,53 @@ static int fa_pad_tag(char *b)                            /* "PAD C#": the pad t
 static void fa_pads_scene(void)
 {
     static const char TN[12][3] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-    static const uint8_t WK[7] = {0, 2, 4, 5, 7, 9, 11}, BK[5] = {1, 3, 6, 8, 10}, BX[5] = {0, 1, 3, 4, 5};
     const char *nm = AURA_PADS[bk_pad].name;
     int32_t tone = pads_tone, i;
     char b[24];
-    ak_text(12, 12, &AF_M, "AURA PAD", AK_AMB, AK_BG);
     fmt_int(b, (int32_t)bk_pad + 1);
     i = (int32_t)str_len(b);
     str_cpy(b + i, " / ", 4);
     fmt_int(b + i + 3, (int32_t)AURA_NPAD);
-    ak_rtext(228, 14, &AF_S, b, AK_MU, AK_BG);
-    ak_text(12, text_w(&AF_L, nm) > 216 ? 39 : 36, text_w(&AF_L, nm) > 216 ? &AF_N : &AF_L, nm, AK_WH, AK_BG);
-    if (trk[0].p[P_MUTE])
-        ak_text(12, 72, &AF_M, "MIDI ONLY", AK_AMB, AK_BG);
-    else if (tone >= 0) {
-        str_cpy(b, "PLAYING ", 9);
-        str_cpy(b + 8, TN[tone], 3);
-        ak_text(12, 72, &AF_M, b, AK_AMB, AK_BG);
-    } else
-        ak_text(12, 72, &AF_M, "PRESS A KEY", AK_MU, AK_BG);
-    for (i = 0; i < 7; i++) {                             /* an octave of keys, the tone that sounds amber */
-        uint16_t c = WK[i] == tone ? AK_AMB : FA_RGB(232, 228, 216);
-        cv_rrect(12 + i * 31, 98, 30, 98, -5, c, AK_BG);
-        ak_ctext(27 + i * 31, 180, &AF_S, TN[WK[i]], AK_INK, c);
+    ak_title(nm, 206 - text_w(&AF_S, b));
+    ak_rtext(228, 13, &AF_S, b, AK_MU, AK_BG);
+    for (i = 0; i < 12; i++) {                            /* the twelve tones in a circle, C at the top; the one that sounds is lit */
+        int32_t a = i * 1024 / 12, x = 120 + (AK_SN(a) * 75 >> 15), y = 128 - (AK_CS(a) * 75 >> 15), sharp = TN[i][1] != 0;
+        uint16_t c = i == tone ? AK_ORG : sharp ? AK_SOCK : AK_ALU;
+        if (i == tone)
+            ak_stamp(AK_HALO, 49, x, y, AK_ORG);
+        ak_stamp(AK_TONE, 33, x, y, c);
+        ak_ctext(x, y - 5, &AF_M, TN[i], i == tone ? AK_WH : sharp ? AK_MU : AK_INK, c);
     }
-    for (i = 0; i < 5; i++) {
-        uint16_t c = BK[i] == tone ? AK_AMB : AK_LINE;
-        int32_t x = 32 + (int32_t)BX[i] * 31;
-        cv_rect(x - 2, 96, 25, 60, AK_BG);
-        cv_rrect(x, 94, 21, 60, -4, c, AK_BG);
-        ak_ctext(x + 10, 140, &AF_X, TN[BK[i]], c == AK_AMB ? AK_INK : AK_WH, c);
+    ak_knob(&KNOB, 120, 128, tone >= 0 ? tone * 1000 / 11 : 0);
+    if (tone >= 0) {
+        ak_ctext(120, 113, &AF_L, TN[tone], AK_INK, AK_ALU);
+        ak_ctext(120, 141, &AF_X, "PLAYING", AK_INK, AK_ALU);
+    } else {
+        ak_ctext(120, 116, &AF_P, "PRESS", AK_INK, AK_ALU);
+        ak_ctext(120, 130, &AF_P, "A KEY", AK_INK, AK_ALU);
     }
-    cv_rect(12, 207, 216, 1, AK_LINE);
-    ak_text(12, 220, &AF_X, "< > SOUND    KEYS TONE", AK_MU, AK_BG);
+    if (trk[0].p[P_MUTE]) {
+        cv_rrect(8, 40, text_w(&AF_P, "MIDI ONLY") + 12, 16, -8, AK_ORG, AK_BG);
+        ak_text(14, 44, &AF_P, "MIDI ONLY", AK_WH, AK_ORG);
+    }
+    ak_text(12, 227, &AF_X, "< > SOUND    KEYS TONE", AK_MU, AK_BG);
     str_cpy(b, "LEVEL ", 7);
     fmt_int(b + 6, (int32_t)fa_pad_level());
-    ak_rtext(192, 220, &AF_X, b, AK_WH, AK_BG);
-    fa_battery(226, 219);
+    ak_rtext(196, 226, &AF_P, b, AK_WH, AK_BG);
+    fa_battery(232, 226);
     if (fa_cpu_on())
         fa_cpu_draw();
 }
 #endif
 
-/* the foot: the patch's number (000..199) amber and its name in capitals, the battery at the right */
+/* the foot of the DRUM KIT bank: the preset the keys play, the battery at the right */
 static void fa_foot(void)
 {
     char b[8], nm[16];
-    int32_t nx;
-    const aafont_t *nf = &AF_N;
-    cv_rect(12, 207, 216, 1, AK_LINE);
     fa_preset_label(b, nm);
-    ak_text(12, 219, &AF_M, b, AK_AMB, AK_BG);
-    nx = 12 + text_w(&AF_M, b) + 8;
-    if (text_w(&AF_N, nm) > 196 - nx)
-        nf = &AF_M;
-    ak_text(nx, nf == &AF_N ? 215 : 219, nf, nm, AK_WH, AK_BG);
-    fa_battery(226, 219);
+    ak_text(12, 224, &AF_S, b, AK_MU, AK_BG);
+    ak_text(38, 223, ak_fit(nm, 160, &AF_M, &AF_S, &AF_S), nm, AK_WH, AK_BG);
+    fa_battery(232, 224);
 }
 
 #if BOARD_SMK37
@@ -1619,23 +1602,31 @@ static void fa_drums_scene(void)
     ak_title("Drum Kit", 110);
     str_cpy(b, "LEVEL ", 7);
     fmt_int(b + 6, (int32_t)fa_dr_level());
-    ak_rtext(228, 14, &AF_S, trk[0].p[P_MUTE] ? "MIDI ONLY" : b, trk[0].p[P_MUTE] ? AK_AMB : AK_MU, AK_BG);
-    if (fa_pad_tag(b))
-        ak_ctext(134, 14, &AF_S, b, AK_AMB, AK_BG);
+    ak_rtext(228, 13, &AF_S, trk[0].p[P_MUTE] ? "MIDI ONLY" : b, trk[0].p[P_MUTE] ? AK_ORG : AK_MU, AK_BG);
+    if (fa_pad_tag(b)) {
+        int32_t tw = text_w(&AF_P, b) + 12;
+        cv_rrect(134 - tw / 2, 9, tw, 16, -8, AK_ORG, AK_BG);
+        ak_text(140 - tw / 2, 13, &AF_P, b, AK_WH, AK_ORG);
+    }
     for (r = 0; r < 2u; r++) {
         uint32_t k = (bk_dkit + r) % DKIT_NKIT;
-        int32_t y = 38 + (int32_t)r * 76;
-        uint16_t c = r ? AK_PAN : AK_LINE;
-        ak_text(12, y, &AF_S, DKIT_KITS[k], AK_WH, AK_BG);
-        ak_rtext(228, y + 2, &AF_X, r ? "PADS 9-16" : "PADS 1-8", AK_MU, AK_BG);
+        int32_t y = 41 + (int32_t)r * 84;
+        uint16_t c = r ? AK_CARD : AK_ALU;
+        ak_text(10, y, &AF_P, DKIT_KITS[k], AK_WH, AK_BG);
+        ak_rtext(230, y + 1, &AF_X, r ? "PADS 9-16" : "PADS 1-8", AK_MU, AK_BG);
         for (i = 0; i < DKIT_NPC; i++) {
-            int32_t x = 12 + (int32_t)(i % 4u) * 55, yy = y + 15 + (int32_t)(i / 4u) * 27;
-            cv_rrect(x, yy, 51, 24, -6, c, AK_BG);
-            ak_ctext(x + 25, yy + (24 - AF_X_CAP_H) / 2, &AF_X, DKIT_PIECES[k * DKIT_NPC + i].name, AK_WH, c);
+            const char *nm = DKIT_PIECES[k * DKIT_NPC + i].name;
+            const aafont_t *f = text_w(&AF_P, nm) <= 49 ? &AF_P : &AF_X;
+            int32_t x = 8 + (int32_t)(i % 4u) * 57, yy = y + 13 + (int32_t)(i / 4u) * 33;
+            if (r)
+                cv_rrect(x, yy, 53, 30, -7, c, AK_BG);
+            else
+                ak_alu(x, yy, 53, 30, 7);
+            ak_ctext(x + 26, yy + (30 - fa_cap_h(f)) / 2, f, nm, r ? AK_WH : AK_INK, c);
         }
     }
-    ak_text(12, 193, &AF_X, "< > SWAP ROWS", AK_MU, AK_BG);
-    ak_rtext(228, 193, &AF_X, "PATCH + < > LEVEL", AK_MU, AK_BG);
+    ak_text(12, 210, &AF_X, "< > SWAP ROWS", AK_MU, AK_BG);
+    ak_rtext(228, 210, &AF_X, "PATCH + < > LEVEL", AK_MU, AK_BG);
     fa_foot();
     if (fa_msg_on())
         fa_msg_draw();
@@ -1666,8 +1657,6 @@ static void fa_scene(void)
             fa_cpu_draw();
         return;
     }
-    if (!(fa_sq && !fa_restoring() && !fa_gl && !fa_sc) && !(fa_gl == 6u && !fa_restoring()))    /* (the SEQUENCER and CREDITS take the whole screen) */
-        fa_foot();
     if (fa_restoring())
         fa_restore_dialog();                              /* the restore question / its progress: over everything */
     else if (fa_gl == 6u)
@@ -1689,19 +1678,7 @@ static void fa_scene(void)
     else if (fmg_fx)
         fa_fx_dialog();
     else {
-        ak_head(pg, FA_TITLE[pg]);
-        if (pg == 0u)
-            ak_ctrl(cur);
-        else if (pg == 1u)
-            ak_osc(cur);
-        else if (pg == 2u)
-            ak_mixer(cur);
-        else if (pg == 3u)
-            ak_filter(cur);
-        else if (pg == 6u)
-            ak_effects(cur);
-        else
-            ak_contour(pg, cur);
+        ak_page(pg, cur);
         if (fa_msg_on())
             fa_msg_draw();
     }
@@ -1751,7 +1728,7 @@ static uint32_t fa_signature(void)
          (uint32_t)(song.playing ? t->seq_idx : 0u) << 9 ^ (uint32_t)fa_sq_blink() << 16 ^ (uint32_t)fa_sc << 20 ^ (uint32_t)fa_sc_row << 21) * 16777619u;
     for (i = 0; i < NSTEP; i++)
         h = (h ^ (uint32_t)(t->step[i].n ? t->step[i].note[0] : 0u)) * 16777619u;
-    h = (h ^ fa_batt()) * 16777619u;                         /* the battery icon */
+    h = (h ^ fa_batt() ^ (uint32_t)fa_view << 8) * 16777619u; /* the battery icon, SCREEN VIEW */
     return (h ^ t->preset) * 16777619u;
 }
 
@@ -1877,26 +1854,27 @@ static void fa_bp_draw(void)
     if (w > 236)
         w = 236;
     ak_card(120 - w / 2, y, w, h);
-    ak_ctext(120, y + 24, &AF_N, fa_bp_l1, AK_MU, AK_CARD);
-    ak_ctext(120, y + 58, &AF_N, fa_bp_l2, AK_AMB, AK_CARD);
+    ak_ctext(120, y + 24, &AF_M, fa_bp_l1, AK_MU, AK_CARD);
+    ak_ctext(120, y + 56, &AF_N, fa_bp_l2, AK_WH, AK_CARD);
     if (dflt)
-        ak_ctext(120, y + 88, &AF_M, "(default)", AK_MU, AK_CARD);
+        ak_ctext(120, y + 88, &AF_S, "(default)", AK_MU, AK_CARD);
 }
 static void fa_mv_draw(void)                              /* the whole screen: a knob as large as it can be, 0..100 */
 {
     uint32_t v = fa_mv_val();
     char b[8];
-    ak_ctext(120, 14, &AF_M, "MASTER VOLUME", AK_MU, AK_BG);
-    ak_dial(&DIAL_L, 120, 106, (int32_t)v * 10, 1, AK_BG);
     fmt_int(b, (int32_t)v);
-    ak_ctext(120, 190, &AF_L, b, AK_WH, AK_BG);
+    ak_scale(120, 112, 83, 20, (int32_t)v * 10, 0, 0, 0, -1);
+    ak_knob(&KNOB_L, 120, 112, (int32_t)v * 10);
+    ak_ctext(120, 112 - AF_Z_CAP_H / 2, &AF_Z, b, AK_INK, AK_ALU);
+    ak_ctext(120, 215, &AF_M, "MASTER VOLUME", AK_WH, AK_BG);
 }
 #endif
 
 static void fa_draw(void)
 {
     uint32_t sig;
-    uint32_t band;
+    uint32_t band, mono;
     fa_cpu_watch();
     sig = fa_signature();
 #if BOARD_SMK37
@@ -1908,10 +1886,14 @@ static void fa_draw(void)
     fa_sig_prev = sig;
     ui.force = 0;
     fmg_force_page = (int8_t)fa_page;
+    ak_saved();
     if (fa_gl == 3u) {                                    /* ABOUT: the splash, the version bottom right */
         fa_splash();
         return;
     }
+    mono = ux.mono;                                       /* (the GREY palette turns every text to a grey: not here) */
+    ux.mono = 0;
+    ux.gen++;
     for (band = 0; band < 2u; band++) {
         cv_begin(240, 120, AK_BG);
         cv_oy = -(int32_t)band * 120;
@@ -1935,6 +1917,8 @@ static void fa_draw(void)
         cv_oy = 0;
         cv_blit(0, band * 120u);
     }
+    ux.mono = mono;
+    ux.gen++;
 }
 
 #include "fmini_splash.h"
@@ -3093,6 +3077,9 @@ static void fa_input(void)
                     sus_rev ^= 1u;
                     fa_cfg_dirty = 1;
 #endif
+                } else if (FA_VIEW_ROW && fa_gl_row == FA_GL_FR - 1u) {    /* SCREEN VIEW: KNOB, WAVE (drawing only) */
+                    fa_view ^= 1u;
+                    fa_cfg_dirty = 1;
                 } else if (fa_gl_row == FA_GL_FR) {
                     fa_gl = 8u;                            /* FACTORY RESET: its question, NO first */
                     fa_fr_yes = 0;

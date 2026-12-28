@@ -965,25 +965,33 @@ int main(int argc, char **argv)
          * row 6: ALGORITHM opens the QR screen, any key goes back to it */
         fa_gl = 1; fa_gl_row = 2; fturn(EN_SELECT, 1);
         if (fa_gl_row != 3) { printf("note priority row\n"); return 1; }
+        fturn(EN_SELECT, 1);                              /* 3.0.0: SCREEN VIEW, KNOB as it comes; ALGORITHM swaps it, it is kept */
+        if (fa_gl_row != FA_GL_VIEW || fa_view != 0) { printf("screen view row\n"); return 1; }
+        fturn(EN_ALGO, 1); fframes(4);
+        if (fa_view != 1 || fa_gl != 1) { printf("screen view: WAVE\n"); return 1; }
+        fa_cfg_save(); fa_view = 0; fa_cfg_load();
+        if (fa_view != 1) { printf("screen view not kept\n"); return 1; }
+        fturn(EN_ALGO, -1); fa_cfg_save(); fa_cfg_load();
+        if (fa_view != 0) { printf("screen view: KNOB\n"); return 1; }
         fturn(EN_SELECT, 1);
-        if (fa_gl_row != 4) { printf("factory reset row\n"); return 1; }
+        if (fa_gl_row != FA_GL_FR) { printf("factory reset row\n"); return 1; }
         fturn(EN_SELECT, 1);
-        if (fa_gl_row != 5) { printf("support row\n"); return 1; }
+        if (fa_gl_row != FA_GL_SUP) { printf("support row\n"); return 1; }
         fturn(EN_SELECT, 1); fturn(EN_SELECT, 1);
-        if (fa_gl_row != 0) { printf("GLOBAL wraps at 7 (%d)\n", fa_gl_row); return 1; }
-        fa_gl = 1; fa_gl_row = 4; fturn(EN_ALGO, 1);
+        if (fa_gl_row != 0) { printf("GLOBAL wraps at 8 (%d)\n", fa_gl_row); return 1; }
+        fa_gl = 1; fa_gl_row = FA_GL_FR; fturn(EN_ALGO, 1);
         if (fa_gl != 8 || fa_fr_yes) { printf("factory reset question opens on NO (%d)\n", fa_gl); return 1; }
         fturn(EN_ALGO, 1);
         if (!fa_fr_yes) { printf("factory reset: ALGORITHM to YES\n"); return 1; }
         fturn(EN_ALGO, -1);
         if (fa_fr_yes) { printf("factory reset: ALGORITHM back to NO\n"); return 1; }
         fa_buttons(1u << panel.btn[B_EDIT]);
-        if (fa_gl != 1 || fa_gl_row != 4) { printf("factory reset: another key goes back (%d, %d)\n", fa_gl, fa_gl_row); return 1; }
-        fa_gl = 1; fa_gl_row = 5; fturn(EN_ALGO, 1);
+        if (fa_gl != 1 || fa_gl_row != FA_GL_FR) { printf("factory reset: another key goes back (%d, %d)\n", fa_gl, fa_gl_row); return 1; }
+        fa_gl = 1; fa_gl_row = FA_GL_SUP; fturn(EN_ALGO, 1);
         if (fa_gl != 6) { printf("support opens (%d)\n", fa_gl); return 1; }
         ui.force = 1; fa_draw(); dump(dir, 43);
         fa_buttons(1u << panel.btn[B_EDIT]);
-        if (fa_gl != 1 || fa_gl_row != 5) { printf("support key back (%d, %d)\n", fa_gl, fa_gl_row); return 1; }
+        if (fa_gl != 1 || fa_gl_row != FA_GL_SUP) { printf("support key back (%d, %d)\n", fa_gl, fa_gl_row); return 1; }
         fa_gl = 6; fturn(EN_ALGO, 1);
         if (fa_gl != 1) { printf("support ALGO back (%d)\n", fa_gl); return 1; }
         /* NOTE PRIORITY (row 3, below TRANSPOSE): LOW (default), HIGH, LAST; the mono part plays the note it picks */
@@ -1132,7 +1140,7 @@ int main(int argc, char **argv)
             if (song.playing) { printf("TRS clock: stop\n"); return 1; }
             fa_clk = 0; fa_clk_apply();
         }
-        fa_gl = 1; fa_gl_row = 6; fturn(EN_ALGO, 1);
+        fa_gl = 1; fa_gl_row = FA_GL_ABT; fturn(EN_ALGO, 1);
         if (fa_gl != 3) { printf("ABOUT opens\n"); return 1; }
         fa_gl = 3; fturn(EN_ALGO, 1);
         if (fa_gl != 1) { printf("about ALGO\n"); return 1; }
@@ -1245,12 +1253,12 @@ int main(int argc, char **argv)
         fframes(400);                                    /* 0.4 s: still the list */
         if (fa_gl != 1) { printf("GLO 0.4 s: the list (%d)\n", fa_gl); return 1; }
         fframes(200);                                    /* past 0.5 s: ABOUT */
-        if (fa_gl != 3 || fa_gl_row != 6) { printf("GLO held: ABOUT (%d, row %d)\n", fa_gl, fa_gl_row); return 1; }
+        if (fa_gl != 3 || fa_gl_row != FA_GL_ABT) { printf("GLO held: ABOUT (%d, row %d)\n", fa_gl, fa_gl_row); return 1; }
         fm1_in.buttons &= ~(1u << panel.btn[B_GLO]); fframe();
         if (fa_gl != 3) { printf("GLO released: ABOUT stays (%d)\n", fa_gl); return 1; }
         ui.force = 1; fa_draw(); dump(dir, 921);
         fpress(B_GLO);                                   /* GLO from ABOUT: back to the list, on ABOUT's line */
-        if (fa_gl != 1 || fa_gl_row != 6) { printf("ABOUT -> list (%d, row %d)\n", fa_gl, fa_gl_row); return 1; }
+        if (fa_gl != 1 || fa_gl_row != FA_GL_ABT) { printf("ABOUT -> list (%d, row %d)\n", fa_gl, fa_gl_row); return 1; }
         fpress(B_GLO);
         fpress(B_SEQ);                                   /* from the SEQ pop-up (REC armed): held GLO closes it, ABOUT */
         fpress(B_REC);
@@ -1274,15 +1282,15 @@ int main(int argc, char **argv)
             fa_page = 3;
             ui.force = 1;
             fa_draw();
-            for (b = 0; b < 4u; b++) {                       /* the bar's centre pixel: 4 bars of 4 x 6 px from x 203, y 221..226 (2.7: the foot redesigned) */
-                uint16_t c = swap16(host_screen[223u * 240u + 203u + 5u * b + 1u]);
+            for (b = 0; b < 4u; b++) {                       /* the bar's centre pixel: 4 bars of 4 x 6 px from x 209, y 11..16 (3.0.0: top right) */
+                uint16_t c = swap16(host_screen[13u * 240u + 209u + 5u * b + 1u]);
                 lit += c != swap16(FA_RGB(0x0E, 0x0D, 0x0C)) && c != swap16(FA_RGB(0x1E, 0x1B, 0x19)) && (c >> 11) > 12u;
             }
             for (i = 0; i < 25u * 10u; i++) {
-                uint16_t c = host_screen[(219u + i / 25u) * 240u + 201u + i % 25u];
+                uint16_t c = host_screen[(9u + i / 25u) * 240u + 207u + i % 25u];
                 red += c == swap16(FA_RED);
-                bolt += c == swap16(FA_OR);
             }
+            bolt = B[k].raw == 500 && host_screen[14u * 240u + 207u + 11u] == swap16(AK_WH);    /* (the bolt over a low battery: white) */
             if ((int32_t)lit != B[k].bars - (B[k].bolt ? 0 : 0) && !B[k].bolt) { printf("battery raw %d: %u bars lit, wanted %d\n", B[k].raw, lit, B[k].bars); bad++; }
             if ((red > 0u) != (B[k].red != 0)) { printf("battery raw %d: red %u, wanted %d\n", B[k].raw, red, B[k].red); bad++; }
             if ((bolt > 0u) != (B[k].bolt != 0)) { printf("battery raw %d usb %d: bolt pixels %u, wanted %d\n", B[k].raw, B[k].usb, bolt, B[k].bolt); bad++; }
@@ -1315,12 +1323,12 @@ int main(int argc, char **argv)
         if (fa_save_slot(28, "MY NEW") != 0 || fb_count() < 29u) { printf("reset: no NEW preset to forget\n"); return 1; }
         fa_gl_close(); fa_sv = 0; fa_ar = 0; fa_sq = 0; fa_sc = 0; fmg_fx = 0;
         fa_tune_hz = 445; glo_transpose = 3; glo_note_prio = 2; fm_midi_ch = 5;
-        fa_gl = 1; fa_gl_row = 4;
+        fa_gl = 1; fa_gl_row = FA_GL_FR;
         ui.force = 1; fa_draw(); dump(dir, 940);           /* GLOBAL with FACTORY RESET above SUPPORT */
         fa_gl = 8; fa_fr_yes = 0;                          /* (ALGORITHM on the line: fa_input) */
         ui.force = 1; fa_draw(); dump(dir, 941);           /* the question, NO */
         fa_buttons(save);
-        if (fa_gl != 1 || fa_gl_row != 4 || fa_tune_hz != 445 || !str_eq(ENGINES[ENGI_FMINI]->presets[20].name, "MY PATCH") || fb_count() < 29u) { printf("reset: NO did something\n"); return 1; }
+        if (fa_gl != 1 || fa_gl_row != (int)FA_GL_FR || fa_tune_hz != 445 || !str_eq(ENGINES[ENGI_FMINI]->presets[20].name, "MY PATCH") || fb_count() < 29u) { printf("reset: NO did something\n"); return 1; }
         fa_gl = 8; fa_fr_yes = 1;
         ui.force = 1; fa_draw(); dump(dir, 942);           /* YES */
         fa_buttons(save);

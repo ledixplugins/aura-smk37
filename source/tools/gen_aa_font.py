@@ -47,7 +47,7 @@ HUFF = [("M", "L")]
 # graph_title: # . / J W too; a value with another character is set in M): a sparse face of those glyphs, the
 # space as its range and the rest as extras
 # (ui_test.c checks that every L string is covered)
-L_CHARS = " #+-./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+L_CHARS = " #'+-./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 def preset(name):
@@ -58,7 +58,13 @@ def preset(name):
                 ("L", v + "@600", 28, (32, 32), [ord(c) for c in L_CHARS[1:]], 0.0, PHASES_L),
                 ("X", v + "@500", 9, (32, 126), EXTRAS, 0.0, PHASES),
                 ("N", v + "@500", 20, (32, 126), EXTRAS, 0.0, PHASES),
-                ("H", v + "@600", 60, (32, 32), [ord(c) for c in "FMini-10"], 0.0, PHASES_L)]   # FMini-1: the panel's tabs, labels and ticks
+                ("H", v + "@600", 60, (32, 32), [ord(c) for c in "FMini-10"], 0.0, PHASES_L),   # FMini-1: the panel's tabs, labels and ticks
+                # AURA Keys 3.0: O the four values' names, P the page names and labels, Q the preset's name and the titles, V the values, Z the wave view's value
+                ("O", v + "@680", 10, (32, 90), [], 0.0, PHASES),
+                ("P", v + "@650", 11, (32, 126), [], 0.0, PHASES),
+                ("Q", v + "@680", 18, (32, 126), [0xE3], 0.0, PHASES_L),
+                ("V", v + "@720", 21, (32, 57), [ord(c) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZmsz%"], 0.0, PHASES_L),
+                ("Z", v + "@750", 36, (32, 32), [ord(c) for c in "'+-./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZmsz%"], 0.0, 1)]
     if name == "standin":
         if os.path.exists(LOCAL_INTER):
             reg, med, semi = LOCAL_INTER + "#0", LOCAL_INTER + "#10", LOCAL_INTER + "#12"

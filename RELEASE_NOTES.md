@@ -13,7 +13,7 @@ Use Chrome or Edge on a computer, with the keyboard connected by USB. It takes a
 - DRUM KIT bank: two drum kits on the 16 pads while the keys play your sound; the sequencer records them
 - Plays with no computer. Free, GPL-3.0
 
-**New in 2.6.9:** a new look on every screen, with larger names and values, knobs you can read at a glance and the envelopes drawn live. The sound, the controls, MIDI and your presets work exactly as in [2.6.8](https://github.com/ledixplugins/aura-smk37/releases/tag/v2.6.8), which stays available.
+**New in 3.0.0:** the screen is an instrument panel. A large aluminium knob with its scale shows the control you are turning, a window draws the sound, small lamps show what is on and the names of the pages are always in sight. In GLOBAL, SCREEN VIEW chooses between the knob and the wave. The sound, the controls, MIDI and your presets work exactly as in [2.6.9](https://github.com/ledixplugins/aura-smk37/releases/tag/v2.6.9) and [2.6.8](https://github.com/ledixplugins/aura-smk37/releases/tag/v2.6.8), which stay available.
 
 It replaces AURA Synth 1.2 in this repository.
 

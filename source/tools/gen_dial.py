@@ -1,64 +1,148 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Thiago R. Galvão (Ledix Plugins)
-"""The knobs of AURA Keys' screens, drawn once here and copied by the firmware (only the pointer is drawn on the chip): a dark skirt,
-a smooth aluminium cap and the scale's marks, in three sizes. Writes firmware/src/aura_dial.h.   python3 tools/gen_dial.py"""
+"""The solid parts of AURA Keys' screens, drawn once here and copied by the firmware: the aluminium knob (two sizes), the lever
+switch (up, down), and the soft round shapes (lamps, cells, tones). Writes firmware/src/aura_dial.h.   python3 tools/gen_dial.py
+
+A knob's byte: 0 nothing, 1..80 the knurled skirt (1 + shade * 16 + phase: it turns with the pointer, 24 ribs a turn, 16 phases a rib),
+81..94 the smooth skirt (a dark ramp), 95 the gap round the cap, 96..255 the cap's grey (dithered on the chip)."""
 import math
 from pathlib import Path
-SS, BG = 8, 16                          # samples a side of a pixel, the screen's background
+SS = 6
 OUT = Path(__file__).resolve().parents[1] / "firmware/src/aura_dial.h"
-# name, side, centre, radius, marks, a long mark every, where the marks start / end (short, long), half widths (short, long), dither
-DIALS = [("DIAL", 47, 23, 17.5, 11, 5, 2.2, 4.2, 5.4, .6, .95, False),
-         ("DIAL_S", 29, 14, 10.5, 11, 5, 1.8, 3.0, 3.6, .5, .7, False),
-         ("DIAL_L", 125, 62, 47, 31, 5, 5, 9, 13, .8, 1.3, True)]
-BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+CONE = [(0, 251), (.1, 189), (.24, 229), (.37, 158), (.5, 240), (.62, 179), (.76, 221), (.88, 162), (1, 251)]
 
 
-def shade(x, y, r):
+def cone(u):
+    u %= 1
+    for (a, x), (b, y) in zip(CONE, CONE[1:]):
+        if u <= b:
+            k = (u - a) / (b - a)
+            return x + (y - x) * (k * k * (3 - 2 * k))
+    return CONE[-1][1]
+
+
+def cap(x, y, r):                       # turned aluminium: two bright cones, fine grooves, a bright edge above left
     d = math.hypot(x, y)
-    if d > r:
-        return BG
-    if d <= r * .62:                    # the cap: lit from the top left, no turning marks (they blur at this size)
-        return 196 - 34 * (y * .8 + x * .6) / (r * .62)
-    if d <= r * .62 + max(1, r * .03):
-        return 26
-    if d >= r - max(1.2, r * .035):     # the skirt's edge catches the light above
-        return 92 - 40 * y / r
-    return 50 - 14 * y / r
+    a = math.atan2(y, x)
+    v = cone((a + .75) / (2 * math.pi)) if d > .3 else 205
+    v -= 11 * (math.cos(d * 2 * math.pi / 2.4) > .55)
+    if d > r - 1.1:
+        v = 252 if 3.5 < a % (2 * math.pi) < 5.7 else 170
+    v = 214 + (v - 214) * min(1, .3 + d / r * .8)            # calmer in the middle: the value is written there
+    return max(97, min(252, v))
+
+
+def knob(r, k):                         # k: how much larger than the page's knob
+    g, s0, s1 = 1.8 * k, 4.5 * k, 10 * k
+    c = math.ceil(r + s1 + 1)
+    out = []
+    for j in range(2 * c + 1):
+        for i in range(2 * c + 1):
+            x, y = i - c, j - c
+            d = math.hypot(x, y)
+            lit = max(0, min(1, .5 - (x * .55 + y * .83) / (2.2 * (r + s1))))    # the light from above left
+            if d > r + s1 + .3:
+                v = 0
+            elif d > r + s0:
+                v = 1 + 16 * min(4, int(lit * 5)) + int((math.atan2(x, -y) / (2 * math.pi) * 24 % 1) * 16) % 16
+            elif d > r + g:
+                v = 81 + min(13, int(lit * 14))
+            else:
+                t = n = 0
+                for b in range(SS):
+                    for a in range(SS):
+                        u, w = x + (a + .5) / SS - .5, y + (b + .5) / SS - .5
+                        if math.hypot(u, w) <= r:
+                            t += cap(u, w, r)
+                        n += 1
+                v = 95 if t / n < 60 else max(96, round(t / n))
+            out.append(v)
+    return 2 * c + 1, c, out
+
+
+def lever(up):                          # 66 x 98: the dark bezel, the hexagon nut, the bat lever; 0 nothing, else grey
+    w, h, cx, cy = 66, 98, 33, 49
+    s = -1 if up else 1
+    out = []
+    for j in range(h):
+        for i in range(w):
+            t = 0
+            for b in range(SS):
+                for a in range(SS):
+                    x, y = i - cx + (a + .5) / SS, j - cy + (b + .5) / SS
+                    v = 8
+                    d = math.hypot(x, y)
+                    if d <= 31:
+                        v = 27 + 50 * max(0, 1 - math.hypot(x + 10, y + 12) / 34)
+                    hx = max(abs(y), abs(x) * .866 + abs(y) * .5)
+                    if hx <= 18.2:
+                        v = 243 - 64 * (x + 21) / 42 - (26 if hx > 16.8 and y > 0 else 0)
+                    if d <= 13.5:
+                        v = 12
+                    q = s * y                          # along the lever
+                    if -6 <= q <= 41:
+                        hw = 6 + 3.5 * max(0, min(1, q / 31))
+                        inside = abs(x) <= hw if 0 <= q <= 31 else math.hypot(x, q - 31) <= 9.5 if q > 31 else math.hypot(x, q) <= 6
+                        if inside:
+                            m = (x + hw) / (2 * hw)
+                            v = 142 + (253 - 142) * m / .3 if m < .3 else 253 - 52 * (m - .3) / .32 if m < .62 else 201 - 90 * (m - .62) / .38
+                            if q > 22:                 # the tip is round
+                                v -= 26 * max(0, (y - s * 31) / 9.5)
+                            if math.hypot(x + 2.6, y - s * 31 + 2.6) < 2.8:
+                                v = 255
+                        elif abs(x) <= hw + 3 and v > 60:
+                            v *= .72                   # its shadow on the nut
+                    t += v
+            v = round(t / SS / SS)
+            out.append(0 if v <= 9 else max(1, min(255, v)))
+    return w, h, out
+
+
+def soft(n, f):                         # a coverage picture, 0..255, f(distance from the centre)
+    c = (n - 1) / 2
+    return [round(255 * max(0, min(1, f(math.hypot(i - c, j - c))))) for j in range(n) for i in range(n)]
+
+
+def disc(r):
+    return lambda d: r + .5 - d
 
 
 with OUT.open("w") as f:
-    f.write("/* SPDX-License-Identifier: GPL-3.0-only\n * Generated by tools/gen_dial.py: do not edit. The knobs of the screens: grey 0..31 a pixel (2: the background), and\n"
-            " * the scale's pixels {x, y, coverage, mark}. */\n"
-            "typedef struct {\n    uint8_t n, c, nmark, every;                            /* the side, the centre, the marks, a long one every */\n"
-            "    uint16_t npx;                                         /* the marks' pixels */\n    const uint8_t *px;\n    const uint8_t (*mark)[4];\n} dial_t;\n")
-    for name, n, c, r, nm, every, m0, ms, ml, ws, wl, dith in DIALS:
-        dirs = [(math.sin(a), -math.cos(a)) for a in (math.radians(-135 + 270 * k / (nm - 1)) for k in range(nm))]
-        pix, marks = [], []
-        for j in range(n):
-            for i in range(n):
-                v, cov = 0, [0] * nm
-                far = math.hypot(i - c, j - c) > r + 1
-                for b in range(SS):
-                    for a in range(SS):
-                        x, y = i - c + (a + .5) / SS - .5, j - c + (b + .5) / SS - .5
-                        v += shade(x, y, r)
-                        if far:
-                            for k, (ux, uy) in enumerate(dirs):
-                                lg = k % every == 0
-                                cov[k] += r + m0 <= x * ux + y * uy <= r + (ml if lg else ms) and abs(x * uy - y * ux) <= (wl if lg else ws)
-                g = v / SS / SS / 8.2
-                g = BG / 8 if far else math.floor(g + (BAYER[j % 4][i % 4] + .5) / 16) if dith and g > 2.01 else round(g)
-                pix.append(int(max(0, min(31, g))))
-                for k in range(nm):
-                    t = round(cov[k] * 256 / SS / SS)
-                    if t > 20:
-                        marks.append((i, j, min(t, 255), k))
-        f.write(f"static const uint8_t {name}_PX[{n * n}] = {{\n")
-        for j in range(n):
-            f.write("    " + ",".join(map(str, pix[j * n:j * n + n])) + ",\n")
-        f.write(f"}};\nstatic const uint8_t {name}_MARK[{len(marks)}][4] = {{\n")
-        for i in range(0, len(marks), 8):
-            f.write("    " + " ".join("{%d, %d, %d, %d}," % m for m in marks[i:i + 8]) + "\n")
-        f.write(f"}};\nstatic const dial_t {name} = {{{n}, {c}, {nm}, {every}, {len(marks)}, {name}_PX, {name}_MARK}};\n")
-        print(name, len(pix) + 4 * len(marks), "bytes")
+    f.write("/* SPDX-License-Identifier: GPL-3.0-only\n * Generated by tools/gen_dial.py: do not edit (what a byte means is told there). */\n"
+            "typedef struct {\n    uint8_t n, c, r;                                      /* the side, the centre, the cap's radius */\n    const uint8_t *px;\n} dial_t;\n")
+
+    def table(name, px, w):
+        f.write(f"static const uint8_t {name}[{len(px)}] = {{\n")
+        for k in range(0, len(px), w):
+            f.write("    " + ",".join(map(str, px[k:k + w])) + ",\n")
+        f.write("};\n")
+        print(name, len(px), "bytes")
+    BY = ((0, 4, 1, 5), (6, 2, 7, 3), (1, 5, 0, 4), (7, 3, 6, 2))    # the panel has 32 greys: the caps' are dithered here
+    knobs, caps = [], set()
+    for name, r, k in (("KNOB", 37, 1), ("KNOB_L", 62, 1.45)):
+        n, c, px = knob(r, k)
+        for i, g in enumerate(px):
+            if g >= 96:
+                q = BY[i // n & 3][i % n & 3]
+                v, m = min(255, g + q) >> 3, min(255, g + q // 2) >> 2
+                px[i] = (v << 11 | m << 5 | v,)
+                caps.add(px[i][0])
+        knobs.append((name, r, n, c, px))
+    caps = sorted(caps)
+    assert len(caps) <= 160
+    f.write(f"static const uint16_t KNOB_CAP[{len(caps)}] = {{   /* a cap's colours, as the panel takes them (bytes swapped) */\n    "
+            + ",".join(str((c & 255) << 8 | c >> 8) for c in caps) + "};\n")
+    for name, r, n, c, px in knobs:
+        px = [96 + caps.index(g[0]) if isinstance(g, tuple) else g for g in px]
+        table(name + "_PX", px, n)
+        f.write(f"static const dial_t {name} = {{{n}, {c}, {r}, {name}_PX}};\n")
+    for name, up in (("LEVER_UP", 1), ("LEVER_DN", 0)):
+        w, h, px = lever(up)
+        table(name, px, w)
+    f.write("#define LEVER_W 66\n#define LEVER_H 98\n")
+    table("AK_GLOW", soft(19, lambda d: .75 * max(0, 1 - d / 9.5) ** 1.15), 19)      # a lamp's light
+    table("AK_LAMP", soft(9, disc(3)), 9)
+    table("AK_CELL", soft(13, disc(5.5)), 13)                                        # the sequencer's lamps
+    table("AK_TONE", soft(33, disc(15.6)), 33)                                       # the twelve tones
+    table("AK_HALO", soft(49, lambda d: .62 * max(0, 1 - (d - 12) / 12.5) if d > 12 else .62), 49)
