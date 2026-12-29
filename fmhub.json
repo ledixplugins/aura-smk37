@@ -1,6 +1,6 @@
 {
   "what": "Turn your SMK-37 Pro into a stage synth: 28 ready-to-play sounds, 19 endless pads that keep going while you play on top, and two drum kits under your fingers. One big dial shows every move on the screen. Ladder filter, 12-voice poly, effects, arpeggiator, 64-step sequencer. No computer.",
-  "displayname": "AURA Keys",
+  "displayname": "AURA Synth",
   "author": "Thiago R. Galvão (Ledix Plugins)",
   "kinds": [
     "synth"
@@ -8,8 +8,8 @@
   "devices": [
     "m-vave-smk-37-pro"
   ],
-  "play": "https://ledixplugins.com.br/firmware/aura-keys/en/teste/",
-  "video": "https://ledixplugins.com.br/firmware/aura-keys/video/aura-keys-tour.mp4",
+  "play": "https://ledixplugins.com.br/firmware/aura-keys/en/teste/?from=hub",
+  "video": "https://ledixplugins.com.br/firmware/aura-keys/video/aura-synth-tour.mp4",
   "editor": "https://ledixplugins.com.br/firmware/aura-keys/editor/",
   "cheat": "https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/",
   "image": "docs/card.png",
