@@ -14,8 +14,8 @@ has everything of AURA Keys since 24 Dec 2026 (before that the source was `aura-
 ## Rules
 
 - The owner writes Portuguese (pt-BR): answer in Portuguese, simply. Code, comments and commits are English.
-- The name: what the hub shows (`fmhub.json`, `docs/card.png`, `README.md`, `RELEASE_NOTES.md`, the video, the virtual keyboard opened
-  with `?from=hub`) says **AURA Synth**; the site and the keyboard screen say AURA Keys (owner's decision, 28 Dec 2026).
+- The name: what the hub shows (`fmhub.json`, `docs/card.png`, `README.md`, `RELEASE_NOTES.md`, the video, and the virtual keyboard, the
+  installer, the manual, the sounds and the cheat sheet opened with `?from=hub`) says **AURA Synth**; the site and the keyboard screen say AURA Keys (owner's decision, 28 Dec 2026).
 - **The sound must never change**, nor be worse than FMini-1. Prove it before publishing.
 - SMK-37 Pro only: no FM-1, SMK-37 Elite or MKE-P37 packages or mentions in public texts.
 - Keep the version number (3.0.0; the Releases v2.6.8 and v2.6.9, the looks before it, stay as they were) unless the owner asks for another. Do not name FMini on the site, the editor or the installer;

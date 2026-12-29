@@ -28,6 +28,7 @@ EN_S = {
     "other": "Another .fwsc file", "other_m": "(the AURA Keys firmware for the {M})", "choose": "Choose file", "fw0": "No file chosen.",
     "note_back": "To go back to the factory sound, use the official M-Vave updater (M-UPGRADE) with the {M} file from the M-Vave site.",
     "note_prev": "<b>Coming from another firmware?</b> The presets saved in the {K} and the knob settings go back to the AURA Keys defaults. Before installing, back up your presets in the editor of the firmware that is on the {K}. Updating from one AURA Keys version to another keeps your presets.",
+    "hub_n": "On the keyboard screen the name you see is AURA <b>Keys</b>: it is the same firmware.",
     "s3t": "Install",
     "ok1": "I know how to go back: the M-Vave updater installs the factory firmware, and holding <b>OCTAVE −</b> while powering on opens the USB rescue mode.",
     "ok2": "I understand that installing alternative firmware is at my own risk, and that checking the package does not guarantee everything will work.",
@@ -43,6 +44,7 @@ EN_S = {
 }
 # (PT regex written for the SMK-37 Pro page, EN with {1} {2} for the groups, which are translated in turn)
 EN_P = [
+    (r"AURA Keys para o SMK-37 Pro · Instalador", "AURA Keys for the SMK-37 Pro · Installer"),
     (r"Obrigado! Se puder, grave um vídeo tocando e marque @ledixplugins no Instagram\.", "Thank you! If you can, record a video playing it and tag @ledixplugins on Instagram."),
     (r"Obrigado por avisar\. Clique em Escrever e conte o que aconteceu, para a gente ajudar\.", "Thank you for telling us. Click Write to us and say what happened, so we can help."),
     (r"Procurando…", "Searching…"),

@@ -10,8 +10,8 @@ Everything inside the SMK-37 Pro, with no computer on stage.
 The real firmware, running on a virtual SMK-37 Pro. Turn it on, press *Hear it play* and grab a knob. Nothing to install.
 
 [Watch the video, 60 seconds](https://ledixplugins.com.br/firmware/aura-keys/video/aura-synth-tour.mp4) ·
-[Hear the 28 sounds](https://ledixplugins.com.br/firmware/aura-keys/en/timbres/) ·
-[Install it from your browser](https://ledixplugins.com.br/firmware/aura-keys/instalador/)
+[Hear the 28 sounds](https://ledixplugins.com.br/firmware/aura-keys/en/timbres/?from=hub) ·
+[Install it from your browser](https://ledixplugins.com.br/firmware/aura-keys/instalador/?from=hub)
 
 ## What you get
 
@@ -27,7 +27,7 @@ The real firmware, running on a virtual SMK-37 Pro. Turn it on, press *Hear it p
 
 ## How to install
 
-1. Open the [installer](https://ledixplugins.com.br/firmware/aura-keys/instalador/) in Chrome or Edge, on a computer.
+1. Open the [installer](https://ledixplugins.com.br/firmware/aura-keys/instalador/?from=hub) in Chrome or Edge, on a computer.
 2. Connect the keyboard with a USB data cable.
 3. Back up your presets, then follow the steps. It takes about 2 minutes.
 
@@ -40,7 +40,7 @@ updater with the SMK-37 Pro file. If an installation is interrupted, hold **OCTA
 Found a problem or have an idea? [Open an issue](https://github.com/ledixplugins/aura-smk37/issues/new) or write to
 contato@ledixplugins.com.br. Videos are welcome: tag [@ledixplugins](https://www.instagram.com/ledixplugins/).
 
-[Manual](https://ledixplugins.com.br/firmware/aura-keys/en/manual/) · [Cheat sheet](https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/)
+[Manual](https://ledixplugins.com.br/firmware/aura-keys/en/manual/?from=hub) · [Cheat sheet](https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/?from=hub)
 
 ## Em português
 

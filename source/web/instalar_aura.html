@@ -82,10 +82,11 @@ main{margin-top:0}
     <section class="panel">
       <div class="sec-t"><span class="step" id="s3">2</span><span data-i="s2t">Firmware</span></div>
       <div class="fw">
-        <label><input type="radio" name="fw" value="aura" checked> <b>AURA Keys</b> <span class="muted"><span data-i="inc">(incluso nesta página ·</span> <span id="sha"></span>)</span></label>
+        <label><input type="radio" name="fw" value="aura" checked> <b id="fwName">AURA Keys</b> <span class="muted"><span data-i="inc">(incluso nesta página ·</span> <span id="sha"></span>)</span></label>
         <label><input type="radio" name="fw" value="file"> <span data-i="other">Outro arquivo .fwsc</span> <span class="muted" data-i="other_m">(o firmware AURA Keys para o SMK-37 Pro)</span></label>
         <div class="row" id="fileRow" hidden><label class="hw sm"><span data-i="choose">Escolher arquivo</span><input type="file" id="fwFile" accept=".fwsc"></label><span class="status" id="fwSt" data-i="fw0">Nenhum arquivo escolhido.</span></div>
       </div>
+      <p class="note" data-i="hub_n" id="hubNote" hidden>Na tela do teclado, o nome que aparece é AURA <b>Keys</b>: é o mesmo firmware.</p>
       <p class="note" data-i="note_back">Para voltar ao som de fábrica, use o atualizador oficial da M-Vave (M-UPGRADE) com o arquivo do SMK-37 Pro do site da M-Vave.</p>
       <p class="note" data-i="note_prev"><b>Vindo de outro firmware?</b> Os presets salvos no teclado e o ajuste dos knobs voltam ao padrão do AURA Keys. Antes de instalar, faça backup dos seus presets no editor do firmware que está no teclado. Atualizar de uma versão do AURA Keys para outra mantém os seus presets.</p>
     </section>
@@ -144,7 +145,15 @@ const log = (t) => { $("log").textContent += `[${stamp()}] ${t}\n`; $("log").scr
 const I18N = /*@@I18N@@*/;
 let LANG = (() => { try { const v = localStorage.getItem("aura-lang"); if (v === "pt" || v === "en") return v; } catch (e) {} return /^pt/i.test(navigator.language || "") ? "pt" : "en"; })();
 const PATS = I18N.p.map(([re, en]) => [new RegExp("^" + re + "$", "s"), en]);
-const tr = (t) => { if (LANG !== "en") return t; for (const [re, en] of PATS) { const m = re.exec(t); if (m) return en.replace(/\{(\d)\}/g, (_, i) => tr(m[+i])); } return t; };
+/* opened from The Firmware Hub (?from=hub): the name the hub shows, AURA Synth. It is the same firmware */
+const HUB = /[?&]from=hub\b/.test(location.search);
+const nm = (t) => (HUB ? t.replace(/AURA Keys/g, "AURA Synth").replace(/AURA KEYS/g, "AURA SYNTH") : t);
+const tr = (t) => { if (LANG !== "en") return nm(t); for (const [re, en] of PATS) { const m = re.exec(t); if (m) return nm(en.replace(/\{(\d)\}/g, (_, i) => tr(m[+i]))); } return nm(t); };
+if (HUB) {
+  for (const a of document.querySelectorAll(".lnav a:not(.sdl)")) a.search = "?from=hub";
+  $("fwName").textContent = nm($("fwName").textContent);
+  $("hubNote").hidden = false;
+}
 const SAID = {}, OL = { top: "", sub: null, led: "", cut: false };
 const say = (el, t, cls = "") => { SAID[el] = [t, cls]; $(el).textContent = tr(t); $(el).className = "status " + cls; };
 const oledShow = () => { const f = (t) => (OL.cut ? tr(t).toUpperCase().slice(0, 60) : tr(t)); if (OL.top) $("oTop").textContent = tr(OL.top); if (OL.sub != null) $("oSub").textContent = f(OL.sub); $("led").className = "led " + (OL.led || ""); };
@@ -153,12 +162,12 @@ function applyLang() {
   for (const a of document.querySelectorAll("a[data-en]")) { a.dataset.pt ||= a.getAttribute("href"); a.setAttribute("href", LANG === "en" ? a.dataset.en : a.dataset.pt); }
   for (const el of document.querySelectorAll("[data-en-text]")) { el.dataset.ptText ||= el.textContent; el.textContent = LANG === "en" ? el.dataset.enText : el.dataset.ptText; }
   /* the menu goes to the pages in the same language */
-  for (const a of document.querySelectorAll("header.nav a, .lnav a")) if (/\/aura-keys\/(en\/)?(manual\/)?$/.test(a.href)) a.href = a.href.replace(/aura-keys\/(en\/)?/, LANG === "en" ? "aura-keys/en/" : "aura-keys/");
+  for (const a of document.querySelectorAll("header.nav a, .lnav a")) if (/\/aura-keys\/(en\/)?(manual\/)?(\?from=hub)?$/.test(a.href)) a.href = a.href.replace(/aura-keys\/(en\/)?/, LANG === "en" ? "aura-keys/en/" : "aura-keys/");
   document.documentElement.lang = LANG === "en" ? "en" : "pt-BR";
   document.title = tr(document.title_pt || (document.title_pt = document.title));
   for (const el of document.querySelectorAll("[data-i]")) {
     if (el.dataset.pt == null) el.dataset.pt = el.innerHTML;
-    el.innerHTML = LANG === "en" && I18N.s[el.dataset.i] != null ? I18N.s[el.dataset.i] : el.dataset.pt;
+    el.innerHTML = nm(LANG === "en" && I18N.s[el.dataset.i] != null ? I18N.s[el.dataset.i] : el.dataset.pt);
   }
   for (const b of document.querySelectorAll(".langsw button")) b.setAttribute("aria-pressed", String(b.dataset.lang === LANG));
   for (const el in SAID) if (SAID[el][2] !== "static") $(el).textContent = tr(SAID[el][0]);

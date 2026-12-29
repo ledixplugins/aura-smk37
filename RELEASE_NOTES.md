@@ -2,11 +2,11 @@
 
 The real firmware on a virtual SMK-37 Pro: turn it on, press *Hear it play* and grab a knob.
 
-## [Install it on your keyboard](https://ledixplugins.com.br/firmware/aura-keys/instalador/)
+## [Install it on your keyboard](https://ledixplugins.com.br/firmware/aura-keys/instalador/?from=hub)
 
 Use Chrome or Edge on a computer, with the keyboard connected by USB. It takes about 2 minutes. **Back up your presets first:** installing erases the settings and presets on the keyboard. You can go back to the factory firmware with the official M-Vave updater.
 
-[Video, 60 seconds](https://ledixplugins.com.br/firmware/aura-keys/video/aura-synth-tour.mp4) · [Hear the 28 sounds](https://ledixplugins.com.br/firmware/aura-keys/en/timbres/) · [Manual](https://ledixplugins.com.br/firmware/aura-keys/en/manual/) · [Cheat sheet](https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/) · [Editor](https://ledixplugins.com.br/firmware/aura-keys/editor/)
+[Video, 60 seconds](https://ledixplugins.com.br/firmware/aura-keys/video/aura-synth-tour.mp4) · [Hear the 28 sounds](https://ledixplugins.com.br/firmware/aura-keys/en/timbres/?from=hub) · [Manual](https://ledixplugins.com.br/firmware/aura-keys/en/manual/?from=hub) · [Cheat sheet](https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/?from=hub) · [Editor](https://ledixplugins.com.br/firmware/aura-keys/editor/)
 
 **Your SMK-37 Pro becomes a stage synth:**
 
