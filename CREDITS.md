@@ -1,6 +1,7 @@
 # Credits and licensing
 
-AURA Keys is free software, GPL-3.0-only (see `LICENSE`). It is a modified version of other people's work:
+AURA Keys is free software, GPL-3.0-only (see `LICENSE`). It is a modified version of other people's work,
+changed by Ledix Plugins since December 2026:
 
 - **[FMini-1](https://github.com/ruppert/fmini-1)** by Guilherme Ruppert, GPL-3.0: the original firmware AURA Keys is
   based on, with its synthesizer engine, sequencer, arpeggiator and SMK-37 version.

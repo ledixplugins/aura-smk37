@@ -87,7 +87,7 @@ M-Vave SMK-37 (beta): `-DBOARD_SMK37=1` for the app and the update loader, ident
 `SMK-37 Pro_9XY`), the SMK flash layout (PRCT 0x9D000, the stock region table with USRTRIM / USRFLASH) and the
 package `build/synth-smk37-<version>.fwsc`. `MODEL=elite` or `MODEL=mke` builds the same firmware under the SMK-37
 Elite's or the MKE-P37's model name (`build/synth-smk37-elite-<version>.fwsc`, `build/synth-smk37-mke-<version>.fwsc`),
-so the stock updater still takes that unit's factory package. Controls: [SMK37.md](SMK37.md). The intermediate files
+so the stock updater still takes that unit's factory package. The intermediate files
 (`build/loader/ota.bin`, `build/felucca.dis`, `build/gen`) are shared: build the FM-1 again before `tests/run_tests.sh`.
 The default stays the FM-1, byte for byte.
 
