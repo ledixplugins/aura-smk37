@@ -498,7 +498,7 @@ static int up_load(uint32_t k)
     }
     t->user = (uint8_t)(k + 1u);
 #if FELUCCA_FMINI_ONLY
-    if (r->ver >= 4u && r->np <= UP_BPM_AT && r->packed[UP_BPM_AT] >= 40u && r->packed[UP_BPM_AT] <= 240u)
+    if (!tempo_lock && r->ver >= 4u && r->np <= UP_BPM_AT && r->packed[UP_BPM_AT] >= 40u && r->packed[UP_BPM_AT] <= 240u)
         song.g[G_BPM] = r->packed[UP_BPM_AT];               /* the preset's tempo */
     if (r->ver >= 4u && r->np <= UP_OCT_AT && r->packed[UP_OCT_AT] >= 1u && r->packed[UP_OCT_AT] <= 7u)
         song.octave = (int8_t)((int)r->packed[UP_OCT_AT] - 4);   /* its octave */

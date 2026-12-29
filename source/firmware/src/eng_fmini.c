@@ -113,6 +113,10 @@ typedef struct {
 #include "eng_fmini_filter.h"           /* the ladder's laws: FMINI_CUT FMINI_K FMINI_TRIM FMINI_G FMINI_GX (tools/fmini_filter.py) */
 
 /* --------------------------------------------------------------- the patch --- */
+#ifndef AURA_OWN
+#define AURA_OWN __attribute__((section(".bss.aura")))
+#endif
+static uint8_t tempo_lock AURA_OWN;               /* GLOBAL > TEMPO: 0 PRESET (a patch brings its tempo), 1 LOCK (the song's stays) */
 /* track tr's patch = v (FG_SIZE bytes, sanitized). Main loop: the ISR takes it at its next block */
 static void fmini_set_patch(uint32_t tr, const uint8_t *v)
 {
@@ -123,7 +127,7 @@ static void fmini_set_patch(uint32_t tr, const uint8_t *v)
     memcpy(fmini_patch[tr], s, FG_SIZE);
     RING_PUBLISH();
     fmini_pgen[tr]++;
-    if (tr == song.sel % NTRK && (s[FG_BPML] | s[FG_BPMH] << 7))
+    if (!tempo_lock && tr == song.sel % NTRK && (s[FG_BPML] | s[FG_BPMH] << 7))
         song.g[G_BPM] = (int16_t)clamp(s[FG_BPML] | s[FG_BPMH] << 7, 40, 240);
 }
 /* the tempo of patch g (BPM; 0 = none) */

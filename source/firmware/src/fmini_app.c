@@ -520,12 +520,61 @@ static void fa_tp_tap(void)
 static void fa_tp_draw(void)
 {
     char b[8];
-    ak_card(26, 52, 188, 116);
+    uint32_t k;
+    ak_card(18, 44, 204, 152);
+    ak_ctext(120, 54, &AF_P, "TAP TEMPO", AK_MU, AK_CARD);
     fmt_int(b, song.g[G_BPM]);
-    ak_ctext(120, 64, &AF_Z, b, AK_WH, AK_CARD);
-    ak_ctext(120, 98, &AF_P, "BPM", AK_ORG, AK_CARD);
-    ak_ctext(120, 126, &AF_S, "TAP TEMPO: button " FA_EDT, AK_WH, AK_CARD);
-    ak_ctext(120, 147, &AF_X, FA_ALG "=TEMPO  OTHER KEY=CLOSE", AK_MU, AK_CARD);
+    ak_ctext(120, 76, &AF_Z, b, AK_WH, AK_CARD);
+    ak_ctext(120, 110, &AF_P, "BPM", AK_ORG, AK_CARD);
+    for (k = 0; k < 4u; k++)                              /* one lamp per tap, up to four */
+        cv_rrect(76 + (int32_t)k * 24, 134, 14, 14, -7, k < fa_tp_n ? AK_ORG : AK_BG, AK_CARD);
+    ak_ctext(120, 158, &AF_S, "TAP " FA_EDT, AK_WH, AK_CARD);
+    ak_ctext(120, 177, &AF_X, FA_ALG "=FINE TUNE", AK_MU, AK_CARD);
+}
+/* EDIT held 0.5 s, on any screen: TAP TEMPO over it, with nothing under it changed. EDIT taps, ALGORITHM turns the tempo, and it
+ * closes 3 s after the last of them. Every other button closes it and does its own work (tap, then PLAY); the keys, the pads
+ * and the other knobs go on as if it were not there. So that the hold changes no screen, EDIT's own tap comes on release */
+#define FA_TF_HOLD 500u
+#define FA_TF_STAY 3000u
+static uint8_t fa_tf AURA_OWN;                            /* 1: it is open */
+static uint8_t fa_ed_down AURA_OWN;                       /* EDIT is down and has done nothing yet */
+static uint32_t fa_tf_t AURA_OWN;                         /* EDIT's press; open: the last thing done on it */
+static uint32_t fa_tf_poll(uint32_t pressed)              /* the buttons pressed in, the ones left for the screen out */
+{
+    uint32_t e = 1u << panel.btn[B_EDIT], down = fm1_in.buttons & e;
+    int32_t s;
+    if (fa_tf) {
+        if (pressed & e)
+            fa_tp_tap();
+        if ((s = panel_enc(EN_ALGO)) != 0)
+            fa_tp_turn(s);
+        if ((pressed & e) || down || s)
+            fa_tf_t = fm1_ms;
+        pressed &= ~e;
+        if (pressed || (uint32_t)(fm1_ms - fa_tf_t) >= FA_TF_STAY)
+            fa_tf = 0;
+        return pressed;
+    }
+    if (fa_tp)                                            /* (TAP TEMPO of the TEMPO line: its own) */
+        return pressed;
+    if (pressed == e && down) {
+        fa_ed_down = 1;
+        fa_tf_t = fm1_ms;
+        return 0;
+    }
+    if (fa_ed_down) {
+        if (!down || pressed) {                           /* let go, or another button: the tap */
+            fa_ed_down = 0;
+            return pressed | e;
+        }
+        if ((uint32_t)(fm1_ms - fa_tf_t) >= FA_TF_HOLD) {
+            fa_ed_down = 0;
+            fa_tf = 1;
+            fa_tp_n = 0;
+            fa_tf_t = fm1_ms;
+        }
+    }
+    return pressed;
 }
 /* the SEQ settings pop-up: ALGORITHM turns the line SELECT picked; the TEMPO line opens TAP TEMPO (as the ARP's) */
 static void fa_sc_turn(uint32_t row, int32_t s)
@@ -723,21 +772,28 @@ static uint32_t fa_sound_keys(void)
 #ifndef FA_VIEW_ROW
 #define FA_VIEW_ROW 1u                                    /* 0: a build without SCREEN VIEW, whose menus are 2.6.9's (the comparison of the two) */
 #endif
+#ifndef FA_TMP_ROW
+#define FA_TMP_ROW 1u                                     /* 0: a build without GLOBAL > TEMPO (the comparison with 3.0.0's first build) */
+#endif
 static uint8_t fa_gl;                                     /* 0 closed, 1 the list, 2 MIDI CC, 3 ABOUT */
 #if BOARD_SMK37
-#define FA_GL_N (8u + FA_VIEW_ROW)                                        /* GLOBAL's rows: the SMK-37 has PEDAL POLARITY (4) before FACTORY RESET */
+#define FA_GL_N (8u + FA_VIEW_ROW + FA_TMP_ROW)                                        /* GLOBAL's rows: the SMK-37 has PEDAL POLARITY (4) before FACTORY RESET */
 #define FA_GL_PED 4u
 #define FA_GL_VIEW 5u                                     /* SCREEN VIEW: KNOB, WAVE (AURA Keys 3.0.0) */
-#define FA_GL_FR (5u + FA_VIEW_ROW)
-#define FA_GL_SUP (6u + FA_VIEW_ROW)
-#define FA_GL_ABT (7u + FA_VIEW_ROW)
+#define FA_GL_TMP (5u + FA_VIEW_ROW)                      /* TEMPO: PRESET, LOCK */
+#define FA_GL_FR (FA_GL_TMP + FA_TMP_ROW)
+#define FA_GL_SUP (FA_GL_FR + 1u)
+#define FA_GL_ABT (FA_GL_FR + 2u)
 #else
-#define FA_GL_N (7u + FA_VIEW_ROW)
+#define FA_GL_N (7u + FA_VIEW_ROW + FA_TMP_ROW)
 #define FA_GL_VIEW 4u
-#define FA_GL_FR (4u + FA_VIEW_ROW)
-#define FA_GL_SUP (5u + FA_VIEW_ROW)
-#define FA_GL_ABT (6u + FA_VIEW_ROW)
+#define FA_GL_TMP (4u + FA_VIEW_ROW)
+#define FA_GL_FR (FA_GL_TMP + FA_TMP_ROW)
+#define FA_GL_SUP (FA_GL_FR + 1u)
+#define FA_GL_ABT (FA_GL_FR + 2u)
 #endif
+#define FA_GL_H (FA_TMP_ROW ? 19 : 21)                    /* a line of the list, and where line r starts */
+#define FA_GL_Y(r) (37 + FA_GL_H * (int32_t)(r))
 static uint8_t fa_gl_row;                                 /* GLOBAL (fa_gl 1): 0 MIDI SETTINGS, 1 TUNING, 2 TRANSPOSE, 3 NOTE PRIORITY,
                                                            * 4 FACTORY RESET (fa_gl 8: its question), 5 SUPPORT, 6 ABOUT;
                                                            * MIDI SETTINGS (fa_gl 4): 0 MIDI IN, 1 CHANNEL, 2 MIDI CC, 3 CLOCK;
@@ -801,6 +857,7 @@ static void fa_cfg_defaults(void)                         /* GLOBAL's settings a
     fm_vel_sens = 0;
     fm_bt = 0;
     fa_view = 0;
+    tempo_lock = 0;
     fa_clk = 0;
     glo_note_prio = 0;                      /* LAST: the default (2.6.3) */
     sus_rev = 0;                            /* PEDAL POLARITY: NORMAL */
@@ -849,6 +906,9 @@ static void fa_cfg_load(void)
         {   uint32_t vb = FA_VIEW_ROW ? *fa_cfg_byte(25u + FA_NCC) : 0xFFu;   /* SCREEN VIEW: 0x90 | 0 KNOB, 1 WAVE; anything else: KNOB */
             fa_view = (vb & 0xFEu) == 0x90u ? (uint8_t)(vb & 1u) : 0u;
         }
+        {   uint32_t lb = FA_TMP_ROW ? *fa_cfg_byte(26u + FA_NCC) : 0xFFu;    /* TEMPO: 0xB0 | 0 PRESET, 1 LOCK; anything else: PRESET */
+            tempo_lock = (lb & 0xFEu) == 0xB0u ? (uint8_t)(lb & 1u) : 0u;
+        }
         for (i = 0; i < FA_NCC; i++) {
             uint32_t c = *fa_cfg_byte(4u + i);
             fa_cc[i] = (uint8_t)(fa_cc_valid(c) ? c : FA_CC0[i]);
@@ -882,6 +942,8 @@ static void fa_cfg_save(void)
 #endif
     if (FA_VIEW_ROW)
         *fa_cfg_byte(25u + FA_NCC) = (uint8_t)(0x90u | fa_view);
+    if (FA_TMP_ROW)
+        *fa_cfg_byte(26u + FA_NCC) = (uint8_t)(0xB0u | tempo_lock);
     {
         static const uint8_t GID[4] = {G_RSIZE, G_DRREV, G_CRATE, G_DRLVL};
         for (i = 0; i < 4u; i++)
@@ -1238,7 +1300,7 @@ static void fa_gl_dialog(void)
     }
     if (fa_gl == 1u) {
         ak_title("Global", 216);
-        ak_row(37, 20, 228, "MIDI SETTINGS", ">", fa_gl_row == 0u);
+        ak_row(FA_GL_Y(0u), FA_GL_H - 1, 228, "MIDI SETTINGS", ">", fa_gl_row == 0u);
         {   char tn[12], tr[8];
             fmt_int(tn, fa_tune_hz);
             str_cpy(tn + str_len(tn), " HZ", 4);
@@ -1250,18 +1312,20 @@ static void fa_gl_dialog(void)
                 fmt_int(tr + 1, -glo_transpose);
             } else
                 str_cpy(tr, "0", 8);
-            ak_row(58, 20, 228, "TUNING", tn, fa_gl_row == 1u);
-            ak_row(79, 20, 228, "TRANSPOSE", tr, fa_gl_row == 2u);
+            ak_row(FA_GL_Y(1u), FA_GL_H - 1, 228, "TUNING", tn, fa_gl_row == 1u);
+            ak_row(FA_GL_Y(2u), FA_GL_H - 1, 228, "TRANSPOSE", tr, fa_gl_row == 2u);
         }
-        ak_row(100, 20, 228, "NOTE PRIORITY", glo_note_prio == 2u ? "HIGH" : glo_note_prio == 0u ? "LAST" : "LOW", fa_gl_row == 3u);
+        ak_row(FA_GL_Y(3u), FA_GL_H - 1, 228, "NOTE PRIORITY", glo_note_prio == 2u ? "HIGH" : glo_note_prio == 0u ? "LAST" : "LOW", fa_gl_row == 3u);
 #if BOARD_SMK37
         if (FA_VIEW_ROW)
-            ak_row(37 + 21 * (int32_t)FA_GL_VIEW, 20, 228, "SCREEN VIEW", fa_view ? "WAVE" : "KNOB", fa_gl_row == FA_GL_VIEW);
-        ak_row(37 + 21 * (int32_t)FA_GL_PED, 20, 228, "PEDAL POLARITY", sus_rev ? "REVERSE" : "NORMAL", fa_gl_row == FA_GL_PED);
+            ak_row(FA_GL_Y(FA_GL_VIEW), FA_GL_H - 1, 228, "SCREEN VIEW", fa_view ? "WAVE" : "KNOB", fa_gl_row == FA_GL_VIEW);
+        if (FA_TMP_ROW)
+            ak_row(FA_GL_Y(FA_GL_TMP), FA_GL_H - 1, 228, "TEMPO", tempo_lock ? "LOCK" : "PRESET", fa_gl_row == FA_GL_TMP);
+        ak_row(FA_GL_Y(FA_GL_PED), FA_GL_H - 1, 228, "PEDAL POLARITY", sus_rev ? "REVERSE" : "NORMAL", fa_gl_row == FA_GL_PED);
 #endif
-        ak_row(37 + 21 * (int32_t)FA_GL_FR, 20, 228, "FACTORY RESET", ">", fa_gl_row == FA_GL_FR);
-        ak_row(37 + 21 * (int32_t)FA_GL_SUP, 20, 228, "CREDITS", ">", fa_gl_row == FA_GL_SUP);
-        ak_row(37 + 21 * (int32_t)FA_GL_ABT, 20, 228, "ABOUT", ">", fa_gl_row == FA_GL_ABT);
+        ak_row(FA_GL_Y(FA_GL_FR), FA_GL_H - 1, 228, "FACTORY RESET", ">", fa_gl_row == FA_GL_FR);
+        ak_row(FA_GL_Y(FA_GL_SUP), FA_GL_H - 1, 228, "CREDITS", ">", fa_gl_row == FA_GL_SUP);
+        ak_row(FA_GL_Y(FA_GL_ABT), FA_GL_H - 1, 228, "ABOUT", ">", fa_gl_row == FA_GL_ABT);
         ak_hint(229, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK");
     } else if (fa_gl == 4u) {                             /* MIDI SETTINGS: the MIDI options, one folder down */
         ak_title("MIDI Settings", 216);
@@ -1641,15 +1705,19 @@ static void fa_scene(void)
 #if BOARD_SMK37
     if (fa_dr_view()) {
         fa_drums_scene();
+        if (fa_tf)
+            fa_tp_draw();
         return;
     }
     if (bk_pads() && !fa_restoring()) {
         fa_pads_scene();
+        if (fa_tf)
+            fa_tp_draw();
         return;
     }
 #endif
     uint32_t pg = fa_page, cur = fmg_curi(pg);
-    if (fa_pp_on() && !fa_restoring()) {                  /* a new preset: its own screen for 1 s */
+    if (fa_pp_on() && !fa_restoring() && !fa_tf) {        /* a new preset: its own screen for 1 s */
         if (fa_gl == 5u)
             fa_mon_clamp();
         fa_pp_draw();
@@ -1684,7 +1752,7 @@ static void fa_scene(void)
     }
     if (fa_restoring())
         return;                                          /* the restore question is up: no other pop-up over it */
-    if (fa_tp)
+    if (fa_tp || fa_tf)
         fa_tp_draw();
     if (fa_cpu_on())
         fa_cpu_draw();
@@ -1713,6 +1781,7 @@ static uint32_t fa_signature(void)
     for (i = 0; i < FA_NCC; i++)
         h = (h ^ fa_cc[i]) * 16777619u;
     h = (h ^ fa_tp ^ (uint32_t)fa_clk << 1) * 16777619u;
+    h = (h ^ fa_tf ^ (uint32_t)tempo_lock << 1 ^ fa_tp_n << 2) * 16777619u;   /* TAP TEMPO over any screen, its lamps; GLOBAL's TEMPO */
 #if BOARD_SMK37
     h = (h ^ smk_out_mode ^ (uint32_t)smk_out_ch << 2) * 16777619u;   /* MIDI OUT, MIDI OUT CH */
 #endif
@@ -2166,6 +2235,10 @@ static int fa_save_slot(uint32_t k, const char *name)
     for (i = 0; i < 4u; i++)
         par[14 + i] = (uint8_t)(clamp(t->p[P_DIST + i], 0, 127) + 1);
     memcpy(patch, fmini_patch[tr], FG_SIZE);
+    if (tempo_lock) {                                     /* TEMPO LOCK: the preset is saved with the tempo it is heard at */
+        fmini_patch[tr][FG_BPML] = patch[FG_BPML] = (uint8_t)(song.g[G_BPM] & 127);   /* (the audio does not read them) */
+        fmini_patch[tr][FG_BPMH] = patch[FG_BPMH] = (uint8_t)(song.g[G_BPM] >> 7);
+    }
     while (nl < 12u && name[nl]) {
         nb[nl] = (uint8_t)name[nl];
         nl++;
@@ -2999,11 +3072,19 @@ static void fa_input(void)
     k = panel_took_moved();
     if (k | pressed | fm1_in.notes | fm1_in.buttons)
         scrn.idle = fm1_ms;
-    if (bk_drums() && (k || (pressed & ~((1u << panel.btn[B_HOME]) | (1u << SMK_BTN_LEFT) | (1u << SMK_BTN_RIGHT)))))
+    if (fa_restoring())
+        fa_tf = fa_ed_down = 0;
+    else
+        pressed = fa_tf_poll(pressed);                      /* EDIT held: TAP TEMPO over the screen */
+    if (bk_drums() && !fa_tf && (k || (pressed & ~((1u << panel.btn[B_HOME]) | (1u << SMK_BTN_LEFT) | (1u << SMK_BTN_RIGHT)))))
         fa_dr_away();
 #else
     if (panel_took_moved() | pressed | fm1_in.notes | fm1_in.buttons)
         scrn.idle = fm1_ms;
+    if (fa_restoring())
+        fa_tf = fa_ed_down = 0;
+    else
+        pressed = fa_tf_poll(pressed);
 #endif
     if (fb_rs_state() == FB_RS_ASK || fb_rs == FB_RS_OK) {  /* the restore question (or its progress): nothing else */
         if (fb_rs == FB_RS_ASK) {
@@ -3170,8 +3251,14 @@ static void fa_input(void)
                     sus_rev ^= 1u;
                     fa_cfg_dirty = 1;
 #endif
-                } else if (FA_VIEW_ROW && fa_gl_row == FA_GL_FR - 1u) {    /* SCREEN VIEW: KNOB, WAVE (drawing only) */
+                } else if (FA_VIEW_ROW && fa_gl_row == FA_GL_VIEW) {    /* SCREEN VIEW: KNOB, WAVE (drawing only) */
                     fa_view ^= 1u;
+                    fa_cfg_dirty = 1;
+                } else if (FA_TMP_ROW && fa_gl_row == FA_GL_TMP) {   /* TEMPO: PRESET (the preset's own comes back), LOCK */
+                    uint32_t v = fmini_bpm(fmini_patch[0]);
+                    tempo_lock ^= 1u;
+                    if (!tempo_lock && v)
+                        song.g[G_BPM] = (int16_t)clamp((int32_t)v, 40, 240);
                     fa_cfg_dirty = 1;
                 } else if (fa_gl_row == FA_GL_FR) {
                     fa_gl = 8u;                            /* FACTORY RESET: its question, NO first */
@@ -3384,8 +3471,11 @@ static void fa_leds(void)
     led_put(nl, panel.btn[B_ARP], TSEL->p[P_AMODE] != 0);
     led_put(nl, panel.btn[B_SEQ], fa_sq != 0u || fa_sc != 0u);
     led_put(nl, panel.btn[B_REC], fa_sq_rec != 0u);
-    if (fa_tp)                                              /* TAP TEMPO: EDIT blinks at the tempo */
-        led_put(nl, panel.btn[B_EDIT], (fm1_ms % (60000u / (uint32_t)song.g[G_BPM])) < (60000u / (uint32_t)song.g[G_BPM]) / 3u);
+    if (fa_tp || fa_tf) {                                   /* TAP TEMPO: EDIT blinks at the tempo, on the beat of the last tap */
+        uint32_t beat = 60000u / (uint32_t)song.g[G_BPM];
+        led_clear(nl, panel.btn[B_EDIT]);                   /* (lit on FILT, whose button it is) */
+        led_put(nl, panel.btn[B_EDIT], (fa_tp_n ? fm1_ms - fa_tp_ts[fa_tp_n - 1u] : fm1_ms) % beat < beat / 3u);
+    }
     led_put(nl, panel.btn[B_PLAY], song.playing != 0u);
     led_put(nl, panel.btn[B_SAVE], fa_sv);
     led_put(nl, panel.btn[B_GLO], fa_gl != 0u);
