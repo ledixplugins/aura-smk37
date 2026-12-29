@@ -34,6 +34,9 @@ KITS = [
         ("noise-fxkit-4", "NOISE", 0, 0, 4.2, (3, 90)), ("swell-fxkit-4", "SWELL", 0, 0, 7.6, (3, 48))])]
 
 
+GAIN = {"BOOM": 10240}                          # Q12, over the app's level: a 55 Hz tone alone, the ear hears it low (the owner's: +8 dB)
+
+
 def load(path):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(FS), "-f", "f32le", "-"], check=True, capture_output=True).stdout
     return np.frombuffer(r, np.float32).astype(np.float64)
@@ -141,7 +144,7 @@ def main():
             while len(z) > 2 and z[-2][0] > 156: z.pop(); z[-1] = (255, z[-1][1])
             while len(b) > 2 and b[-2][1] > 610: b.pop(); b[-1] = (b[-1][0], 760)
             e = lambda s: 10 * np.log10((s ** 2).sum() / (x ** 2).sum())
-            rows.append((name, len(B), len(M), len(Z), 4096, len(b), len(m), len(z), 4 if name == "HI-HAT" else 0, step[0], step[1], ph))
+            rows.append((name, len(B), len(M), len(Z), GAIN.get(name, 4096), len(b), len(m), len(z), 4 if name == "HI-HAT" else 0, step[0], step[1], ph))
             B += b; M += m; Z += z
             print(f"{name:10} body {len(b):2} ({fit:5.1f} dB)  modes {len(m):2}  noise {len(z):2} points; left after the body {e(r):5.1f} dB, after the modes {e(r2):5.1f}  {len(b)*4+len(m)*20+len(z)*13} B")
     out = ["/* SPDX-License-Identifier: GPL-3.0-only",

@@ -341,7 +341,7 @@ static const dkit_piece_t DKIT_PIECES[DKIT_NKIT * DKIT_NPC] = {
     {"TOM 3", 319u, 104u, 130u, 4096u, 99u, 16u, 23u, 0u, 3u, 40u, 46334u},
     {"CRASH", 418u, 120u, 153u, 4096u, 0u, 24u, 30u, 0u, 3u, 90u, 0u},
     {"SUB KICK", 418u, 144u, 183u, 4096u, 125u, 20u, 23u, 0u, 3u, 60u, 4386u},
-    {"BOOM", 543u, 164u, 206u, 4096u, 109u, 12u, 20u, 0u, 4u, 60u, 1652u},
+    {"BOOM", 543u, 164u, 206u, 10240u, 109u, 12u, 20u, 0u, 4u, 60u, 1652u},
     {"PERC", 652u, 176u, 226u, 4096u, 0u, 24u, 27u, 0u, 3u, 80u, 0u},
     {"WOOD", 652u, 200u, 253u, 4096u, 103u, 24u, 26u, 0u, 3u, 80u, 58497u},
     {"TUMB", 755u, 224u, 279u, 4096u, 0u, 24u, 23u, 0u, 3u, 60u, 0u},
