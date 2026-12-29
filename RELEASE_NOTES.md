@@ -6,7 +6,7 @@ The real firmware on a virtual SMK-37 Pro: turn it on, play the keys and grab a 
 
 Use Chrome or Edge on a computer, with the keyboard connected by USB. It takes about 2 minutes. **Back up your presets first:** installing erases the settings and presets on the keyboard. You can go back to the factory firmware with the official M-Vave updater.
 
-[Video, 60 seconds](https://ledixplugins.com.br/firmware/aura-keys/video/aura-keys.mp4) · [Hear the 28 sounds](https://ledixplugins.com.br/firmware/aura-keys/en/timbres/) · [Manual](https://ledixplugins.com.br/firmware/aura-keys/en/manual/) · [Cheat sheet](https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/) · [Editor](https://ledixplugins.com.br/firmware/aura-keys/editor/)
+[Video, 60 seconds](https://ledixplugins.com.br/firmware/aura-keys/video/aura-keys-tour.mp4) · [Hear the 28 sounds](https://ledixplugins.com.br/firmware/aura-keys/en/timbres/) · [Manual](https://ledixplugins.com.br/firmware/aura-keys/en/manual/) · [Cheat sheet](https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/) · [Editor](https://ledixplugins.com.br/firmware/aura-keys/editor/)
 
 **Your SMK-37 Pro becomes a stage synth:**
 

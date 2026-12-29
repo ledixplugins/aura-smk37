@@ -9,7 +9,7 @@ Everything inside the SMK-37 Pro, with no computer on stage.
 
 The real firmware, running on a virtual SMK-37 Pro. Turn it on, play the keys and grab a knob. Nothing to install.
 
-[Watch the video, 60 seconds](https://ledixplugins.com.br/firmware/aura-keys/video/aura-keys.mp4) ·
+[Watch the video, 60 seconds](https://ledixplugins.com.br/firmware/aura-keys/video/aura-keys-tour.mp4) ·
 [Hear the 28 sounds](https://ledixplugins.com.br/firmware/aura-keys/en/timbres/) ·
 [Install it from your browser](https://ledixplugins.com.br/firmware/aura-keys/instalador/)
 
