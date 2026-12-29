@@ -1876,6 +1876,8 @@ static uint32_t fa_mv_until;
 static uint32_t fa_bp_until;                              /* (the bank pop-up's end: below) */
 static int32_t fa_mv_last = -1;
 static uint32_t fa_mv_val(void) { return (uint32_t)smk_master * 100u / 1023u; }
+static uint8_t fa_mv_pre AURA_OWN;                        /* the pop-up is PRESET VOLUME's (PATCH + K1), 0..127 */
+static uint32_t fa_mv_shown(void) { return fa_mv_pre ? 0x100u | (uint32_t)(TSEL->p[P_LEVEL] & 127) : fa_mv_val(); }
 static int fa_mv_on(void) { return fa_mv_until && (int32_t)(fm1_ms - fa_mv_until) < 0; }
 static void fa_mv_poll(void)
 {
@@ -1891,6 +1893,7 @@ static void fa_mv_poll(void)
     }
     if (fa_mv_last >= 0 && v != fa_mv_last) {
         fa_mv_until = fm1_ms + 1200u;
+        fa_mv_pre = 0;
         fa_bp_until = 0;                                  /* (one pop-up at a time: the newest) */
     }
     fa_mv_last = v;
@@ -1928,15 +1931,15 @@ static void fa_bp_draw(void)
     if (dflt)
         ak_ctext(120, y + 88, &AF_S, "(default)", AK_MU, AK_CARD);
 }
-static void fa_mv_draw(void)                              /* the whole screen: a knob as large as it can be, 0..100 */
+static void fa_mv_draw(void)                              /* the whole screen: a knob as large as it can be, 0..100 (the preset's: 0..127) */
 {
-    uint32_t v = fa_mv_val();
+    int32_t v = (int32_t)(fa_mv_shown() & 0xFFu), r = fa_mv_pre ? v * 1000 / 127 : v * 10;
     char b[8];
-    fmt_int(b, (int32_t)v);
-    ak_scale(120, 112, 83, 20, (int32_t)v * 10, 0, 0, 0, -1);
-    ak_knob(&KNOB_L, 120, 112, (int32_t)v * 10);
+    fmt_int(b, v);
+    ak_scale(120, 112, 83, 20, r, 0, 0, 0, -1);
+    ak_knob(&KNOB_L, 120, 112, r);
     ak_ctext(120, 112 - AF_Z_CAP_H / 2, &AF_Z, b, AK_INK, AK_ALU);
-    ak_ctext(120, 215, &AF_M, "MASTER VOLUME", AK_WH, AK_BG);
+    ak_ctext(120, 215, &AF_M, fa_mv_pre ? "PRESET VOLUME" : "MASTER VOLUME", AK_WH, AK_BG);
 }
 #endif
 
@@ -1964,7 +1967,7 @@ static void fa_draw(void)
     fa_cpu_watch();
     sig = fa_signature();
 #if BOARD_SMK37
-    sig = (sig ^ (fa_mv_on() ? 0x80000000u | fa_mv_val() : 0u)) * 16777619u;   /* (the MASTER VOLUME pop-up) */
+    sig = (sig ^ (fa_mv_on() ? 0x80000000u | fa_mv_shown() : 0u)) * 16777619u;   /* (the MASTER / PRESET VOLUME pop-up) */
     sig = (sig ^ (fa_bp_on() ? 0x40000000u ^ (uint32_t)(uintptr_t)fa_bp_l2 : 0u)) * 16777619u;   /* (the bank pop-up) */
 #endif
     if (sig == fa_sig_prev && !ui.force) {
@@ -2689,16 +2692,45 @@ static void bk_say_bank(const char *a)                    /* a, and the name of 
     bk_say(a, t);
 }
 static uint8_t bk_pd, bk_done;                             /* PATCH is down; it has done its work (no tap, no hold) */
+static uint8_t bk_tog AURA_OWN;                            /* this press has turned the banks mode on or off */
+/* PATCH held and K1 turned: the VOLUME of PRESET SETTINGS, one value a detent, in every bank; not under an open window (K1 does
+ * nothing then). It is what this press of PATCH did: no next bank on release, no banks mode, and one it has just switched
+ * goes back. The preset counts as edited (the orange dot) and keeps the value only if it is saved */
+static void fa_k1_level(void)
+{
+    int32_t s = k1_patch, v = TSEL->p[P_LEVEL];
+    k1_patch = 0;
+    if (!s || !bk_pd || fa_gl || fa_sv || fa_sq || fa_ar || fa_sc)
+        return;
+    bk_done = 1;
+    if (bk_tog) {
+        bk_tog = 0;
+        bk_on = (uint8_t)!bk_on;
+        bk_store_later();
+    }
+    fmg_turn(7u, 0u, s, EN_ALGO);
+    if (TSEL->p[P_LEVEL] != v) {
+        fmini_own_ok &= (uint8_t)~1u;                     /* (as fmg_commit: the track's own sound from here) */
+        fmini_slot[0] = FMINI_OWN;
+        TSEL->p[P_E7] = FMINI_OWN;
+    }
+    fa_mv_pre = 1;
+    fa_mv_until = (fm1_ms + 1200u) | 1u;
+    fa_bp_until = 0;                                      /* (one pop-up at a time: the newest) */
+}
 static void fa_bk_patch(uint32_t pressed)
 {
     static uint32_t t0;
-    uint32_t down = (fm1_in.buttons >> panel.btn[B_HOME]) & 1u;
-    if ((pressed >> panel.btn[B_HOME]) & 1u) {
+    uint32_t down = (fm1_in.buttons >> panel.btn[B_HOME]) & 1u, hit = (pressed >> panel.btn[B_HOME]) & 1u;
+    if (hit) {
         bk_pd = 1;
         bk_done = 0;
+        bk_tog = 0;
         t0 = fm1_ms;
         pads_used = 0;
-    } else if (bk_pd && !down) {                          /* let go */
+    }
+    fa_k1_level();
+    if (bk_pd && !down && !hit) {                          /* let go */
         bk_pd = 0;
         if (!bk_done && bk_on && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc) {   /* a tap, the mode on: the next bank */
             uint32_t i, b = bk_cur;
@@ -2718,6 +2750,7 @@ static void fa_bk_patch(uint32_t pressed)
     else if (bk_pd && !bk_done && (uint32_t)(fm1_ms - t0) >= (pads_tone >= 0 && !bk_pads() ? 1500u : 500u)) {   /* held: the mode (a pad
                                                            * sounding under it: later, so there is time for a key) */
         bk_done = 1;
+        bk_tog = 1;
         bk_on = (uint8_t)!bk_on;
         bk_store_later();
         fa_pp_pend = -1;
@@ -3069,12 +3102,14 @@ static void fa_input(void)
     /* any input keeps the screen awake (ui.c scrn.idle, which the idle light show waits 60 s for): a key, a button, a knob.
      * ui_input.c's scr_input does this in Felucca's UI; the FMini-1 screen has its own input, so it does it here */
 #if BOARD_SMK37
+    k1_patch_take();                                        /* (before PATCH's release is seen: this runs more often than the pot's read) */
     k = panel_took_moved();
     if (k | pressed | fm1_in.notes | fm1_in.buttons)
         scrn.idle = fm1_ms;
-    if (fa_restoring())
+    if (fa_restoring()) {
         fa_tf = fa_ed_down = 0;
-    else
+        k1_patch = 0;
+    } else
         pressed = fa_tf_poll(pressed);                      /* EDIT held: TAP TEMPO over the screen */
     if (bk_drums() && !fa_tf && (k || (pressed & ~((1u << panel.btn[B_HOME]) | (1u << SMK_BTN_LEFT) | (1u << SMK_BTN_RIGHT)))))
         fa_dr_away();

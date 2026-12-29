@@ -43,6 +43,8 @@ jobs:
           MENU_JSON=build/host/menu.json build/host/editor_test | tail -2
           cc -O1 -w -Ibuild/gen -Ifirmware/src -o build/host/upreset_test tests/upreset_test.c -lm
           build/host/upreset_test | tail -1
+          cc -O1 -ffp-contract=off -w -DBOARD_SMK37=1 -Itests/smk_fake -Ibuild/gen -Ifirmware/src -Iweb/emu -o build/host/patch_k1_test tests/patch_k1_test.c -lm
+          build/host/patch_k1_test | tail -1
           # toolchain and SDK
           sh tools/get_toolchain.sh
           for i in 1 2 3; do
