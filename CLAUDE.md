@@ -17,7 +17,8 @@ has everything of AURA Keys since 24 Dec 2026 (before that the source was `aura-
 - **The sound must never change**, nor be worse than FMini-1. Prove it before publishing.
 - SMK-37 Pro only: no FM-1, SMK-37 Elite or MKE-P37 packages or mentions in public texts.
 - Keep the version number (3.0.0; the Releases v2.6.8 and v2.6.9, the looks before it, stay as they were) unless the owner asks for another. Do not name FMini on the site, the editor or the installer;
-  the credit stays in `README.md`, `CREDITS.md` and `fmhub.json`.
+  the credit stays in `CREDITS.md` and in the last section of `README.md` (the hub asks for a link to the original), never in
+  `fmhub.json` nor at the top of a public text: what comes first is what AURA Keys does.
 - The site (`ledixplugins/ledixplugins.github.io`, `firmware/aura-keys/`) has copies of the package, the editor, the installer
   (`tools/make_aura_installer.py`) and the emulator: update them together.
 - The presets come from `source/tools/synth_library.json` (`python3 tools/gen_synth_presets.py`). AURA Synth uses the same presets and

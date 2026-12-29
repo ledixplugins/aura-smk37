@@ -1,27 +1,29 @@
 # AURA Keys for the M-Vave SMK-37 Pro
 
-Free firmware by Ledix Plugins that turns the M-Vave SMK-37 Pro into a synthesizer. Based on
-[FMini-1](https://github.com/ruppert/fmini-1) by Guilherme Ruppert.
+**Your keyboard becomes a synthesizer.** Fat basses, a lead that sings, pads that never stop and a drummer under your fingers.
+Everything inside the SMK-37 Pro, with no computer on stage.
 
-## [Install AURA Keys from your browser](https://ledixplugins.com.br/firmware/aura-keys/instalador/)
+<a href="https://ledixplugins.com.br/firmware/aura-keys/en/teste/"><img src="docs/card.png" width="420" alt="The AURA Keys screen on the SMK-37 Pro: one large aluminium dial and the shape of the filter"></a>
 
-[Try it first](https://ledixplugins.com.br/firmware/aura-keys/en/teste/) ·
+## [▶ Play it in your browser now](https://ledixplugins.com.br/firmware/aura-keys/en/teste/)
+
+The real firmware, running on a virtual SMK-37 Pro. Turn it on, play the keys and grab a knob. Nothing to install.
+
+[Watch the video, 60 seconds](https://ledixplugins.com.br/firmware/aura-keys/video/aura-keys.mp4) ·
 [Hear the 28 sounds](https://ledixplugins.com.br/firmware/aura-keys/en/timbres/) ·
-[Manual](https://ledixplugins.com.br/firmware/aura-keys/en/manual/) ·
-[Cheat sheet](https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/) ·
-[Editor](https://ledixplugins.com.br/firmware/aura-keys/editor/) ·
-[Video](https://ledixplugins.com.br/firmware/aura-keys/video/aura-keys.mp4)
+[Install it from your browser](https://ledixplugins.com.br/firmware/aura-keys/instalador/)
 
-<img src="docs/card.png" width="360" alt="AURA Keys: the filter page on the SMK-37 Pro screen">
+## What you get
 
-- 28 ready-to-play sounds, from deep subs and basses to lead, pad and arp
-- Three oscillators, 24 dB ladder filter and two envelopes
-- Mono, or poly with up to 12 voices
-- Reverb, delay, chorus and drive, saved with each preset
-- Arpeggiator and 64-step sequencer
-- Five banks of favourite presets for the stage
-- AURA PAD bank: 19 endless pads; a key starts its tone, the same key stops it, and it can go on under your sound
-- DRUM KIT bank: two drum kits on the 16 pads while the keys play your sound; the sequencer records them
+- **28 ready-to-play sounds.** Deep subs, basses with bite, a lead, a pad and an arpeggio, made to be used live
+- **19 endless pads.** One key starts the pad in its tone. It keeps going while you change sounds and play on top
+- **Two drum kits on the 16 pads,** while the keys play your sound. The sequencer records the beat
+- **A screen that shows the sound.** One big dial follows the control you turn, next to a live drawing of the wave, filter or envelope
+- **A real synth underneath.** Three oscillators, 24 dB ladder filter, two envelopes, mono with glide or poly with up to 12 voices
+- **Reverb, delay, chorus and drive,** saved with each preset
+- **Arpeggiator and 64-step sequencer,** played and recorded on the keyboard itself
+- **Ready for the stage.** Five banks for the presets of your show
+- **An [editor](https://ledixplugins.com.br/firmware/aura-keys/editor/) in the browser** to shape sounds, back up and put your presets in order
 
 ## How to install
 
@@ -38,14 +40,17 @@ updater with the SMK-37 Pro file. If an installation is interrupted, hold **OCTA
 Found a problem or have an idea? [Open an issue](https://github.com/ledixplugins/aura-smk37/issues/new) or write to
 contato@ledixplugins.com.br. Videos are welcome: tag [@ledixplugins](https://www.instagram.com/ledixplugins/).
 
+[Manual](https://ledixplugins.com.br/firmware/aura-keys/en/manual/) · [Cheat sheet](https://ledixplugins.com.br/firmware/aura-keys/en/cheatsheet/)
+
 ## Em português
 
-O AURA Keys transforma o M-Vave SMK-37 Pro em um sintetizador, com 28 sons prontos para tocar. É grátis. Página, manual e
-instalador: https://ledixplugins.com.br/firmware/aura-keys/
+Seu SMK-37 Pro vira um sintetizador: 28 sons prontos, 19 pads infinitos, dois kits de bateria, arpejador e sequenciador.
+[Toque agora no navegador](https://ledixplugins.com.br/firmware/aura-keys/teste/) · [Página do AURA Keys](https://ledixplugins.com.br/firmware/aura-keys/)
 
 ## Source code and licence
 
-GPL-3.0-only. See [CREDITS.md](CREDITS.md) for the authors of the work it is based on.
+GPL-3.0-only. AURA Keys is a modified version of [FMini-1](https://github.com/ruppert/fmini-1); all the authors are in
+[CREDITS.md](CREDITS.md).
 
 The source code is in [`source/`](source/), and the source of each build is also attached to its [release](https://github.com/ledixplugins/aura-smk37/releases/latest). The
 earlier firmware, AURA Synth 1.2, is in [`aura-synth-1.2/`](aura-synth-1.2/).
