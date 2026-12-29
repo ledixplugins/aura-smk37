@@ -45,6 +45,8 @@ jobs:
           build/host/upreset_test | tail -1
           cc -O1 -ffp-contract=off -w -DBOARD_SMK37=1 -Itests/smk_fake -Ibuild/gen -Ifirmware/src -Iweb/emu -o build/host/patch_k1_test tests/patch_k1_test.c -lm
           build/host/patch_k1_test | tail -1
+          cc -O1 -ffp-contract=off -w -DBOARD_SMK37=1 -Itests/smk_fake -Ibuild/gen -Ifirmware/src -Iweb/emu -o build/host/pads_drums_screen_test tests/pads_drums_screen_test.c -lm
+          build/host/pads_drums_screen_test | tail -1
           # toolchain and SDK
           sh tools/get_toolchain.sh
           for i in 1 2 3; do
