@@ -101,7 +101,7 @@ static void fmg_tempo_sync(void)
 {
     uint32_t tr = song.sel % NTRK, v = (uint32_t)song.g[G_BPM];
     uint8_t p[FG_SIZE];
-    if (fmini_bpm(fmini_patch[tr]) == v)
+    if (tempo_lock || fmini_bpm(fmini_patch[tr]) == v)    /* (TEMPO LOCK: the tempo is no part of the preset) */
         return;
     memcpy(p, fmini_patch[tr], FG_SIZE);
     p[FG_BPML] = (uint8_t)(v & 127u), p[FG_BPMH] = (uint8_t)(v >> 7);

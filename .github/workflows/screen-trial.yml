@@ -1,0 +1,51 @@
+# The trial of TAP TEMPO on any screen: builds this branch and the commit it left from with the JieLi compiler, compares the machine code function
+# by function (source/tools/fn_diff.py) and leaves the package and the report on the branch "trial-tap-tempo". It never touches the
+# Release or main.
+name: screen-trial
+on:
+  push:
+    branches: [tap-tempo]
+env:
+  BASE: e07aa6a
+permissions:
+  contents: write
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.x' }
+      - name: Build both and compare
+        run: |
+          set -ex
+          python3 -m pip install -q Pillow fonttools
+          sh source/tools/get_toolchain.sh
+          for i in 1 2 3; do
+            git clone -q --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+              https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+            rm -rf ~/fw-AC79_AIoT_SDK; sleep 20
+          done
+          git worktree add /tmp/base "$BASE"
+          for D in /tmp/base "$GITHUB_WORKSPACE"; do
+            (cd $D/source && python3 tools/gen_synth_presets.py && BOARD=smk37 sh build.sh) 2>&1 | tail -25 | tee /tmp/build-$(basename $D).txt
+          done
+          mkdir /tmp/out
+          cp source/build/synth-smk37-*.fwsc "/tmp/out/AURA-Keys-TAP-TEMPO-TESTE.fwsc"
+          cp /tmp/base/source/build/synth-smk37-*.fwsc /tmp/base.fwsc
+          python3 source/tools/fn_diff.py /tmp/base/source/build/felucca.dis source/build/felucca.dis '.*' > /tmp/out/report.txt
+          (cat /tmp/build-*.txt; sha256sum /tmp/base.fwsc /tmp/out/*.fwsc) >> /tmp/out/report.txt
+          tail -5 /tmp/out/report.txt
+          xz -9 -T0 -c /tmp/base/source/build/felucca.dis > /tmp/out/base.dis.xz
+          xz -9 -T0 -c source/build/felucca.dis > /tmp/out/new.dis.xz
+          cp /tmp/base/source/build/synth-smk37-*.bin /tmp/out/base.bin; cp source/build/synth-smk37-*.bin /tmp/out/new.bin
+      - name: Leave the package on trial-tap-tempo
+        run: |
+          set -e
+          U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          git clone -q --depth 1 --branch trial-tap-tempo "$U" /tmp/tb || { mkdir /tmp/tb; git -C /tmp/tb init -q; }
+          cd /tmp/tb && cp /tmp/out/* . && git add .
+          git -c user.name=trial -c user.email=trial@users.noreply.github.com commit -qm "Trial build of $GITHUB_SHA"
+          git push -q "$U" HEAD:refs/heads/trial-tap-tempo

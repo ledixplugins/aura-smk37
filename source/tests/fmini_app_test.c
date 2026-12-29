@@ -715,6 +715,44 @@ int main(int argc, char **argv)
             song.g[G_BPM] = bpm0;
             fa_ar_row = 0;
         }
+        {   /* EDIT held: TAP TEMPO over any screen, with the screen under it as it was; a tap of EDIT is what it always was */
+            uint32_t e = 1u << panel.btn[B_EDIT], w;
+            int16_t bpm0 = song.g[G_BPM];
+            for (w = 0; w < 5u; w++) {                   /* over a page, the ARP pop-up, GLOBAL, the SAVE dialog, an FX pop-up */
+                uint8_t pg = w == 4u ? 6u : 0u, st[6];
+                fa_page = pg; fa_ar = w == 1u; fa_gl = w == 2u; fa_sv = 0; fmg_fx = w == 4u ? 2u : 0u;
+                if (w == 3u) fa_sv_open();
+                fframes(32);
+                st[0] = fa_page; st[1] = fa_ar; st[2] = fa_gl; st[3] = fa_sv; st[4] = fmg_fx; st[5] = fa_gl_row;
+                fm1_in.buttons |= e; host_pressed |= e; fframes(400);
+                if (fa_tf) { printf("hold %u: too early\n", (unsigned)w); return 1; }
+                fframes(200);
+                if (!fa_tf || fa_tp_n) { printf("hold %u: closed\n", (unsigned)w); return 1; }
+                fframes(4000);
+                if (!fa_tf) { printf("hold %u: closed while held\n", (unsigned)w); return 1; }
+                fm1_in.buttons &= ~e; fframes(300);
+                song.g[G_BPM] = 200;
+                for (i = 0; i < 4; i++) { fpress(B_EDIT); fframes(480); }
+                if (song.g[G_BPM] < 116 || song.g[G_BPM] > 118 || fa_tp_n != 4u) { printf("hold %u: tapped %d\n", (unsigned)w, song.g[G_BPM]); return 1; }
+                if (w == 0u) { ui.force = 1; fa_draw(); dump(dir, 95); }
+                song.g[G_BPM] = 118; fturn(EN_ALGO, 1);
+                if (song.g[G_BPM] != 119 || !fa_tf) { printf("hold %u: fine %d\n", (unsigned)w, song.g[G_BPM]); return 1; }
+                fframes(2800);
+                if (!fa_tf) { printf("hold %u: closed early\n", (unsigned)w); return 1; }
+                fframes(300);
+                if (fa_tf || fa_tp) { printf("hold %u: still open\n", (unsigned)w); return 1; }
+                if (st[0] != fa_page || st[1] != fa_ar || st[2] != fa_gl || st[3] != fa_sv || st[4] != fmg_fx || st[5] != fa_gl_row) { printf("hold %u: another screen\n", (unsigned)w); return 1; }
+            }
+            fa_gl = 0; fa_sv = 0; fmg_fx = 0; fa_page = 0; fa_ar = 0;
+            fpress(B_EDIT); fframes(32);
+            if (fa_page != 3 || fa_tf) { printf("EDIT's tap: page %u\n", (unsigned)fa_page); return 1; }
+            fm1_in.buttons |= e; host_pressed |= e; fframes(600); fm1_in.buttons &= ~e; fframes(32);
+            if (!fa_tf || fa_gl) { printf("held on FILT\n"); return 1; }
+            fpress(B_PLAY);                              /* another button closes it and does its work */
+            if (fa_tf || !(song.playing || transport_req == 1u)) { printf("tap, then PLAY\n"); return 1; }
+            fframes(32); fpress(B_PLAY); fframes(64);
+            song.g[G_BPM] = bpm0; fmg_tempo_sync();
+        }
         trk[0].p[P_AMODE] = 0;
         /* the sequencer */
         fpress(B_SEQ);
@@ -973,12 +1011,40 @@ int main(int argc, char **argv)
         if (fa_view != 1) { printf("screen view not kept\n"); return 1; }
         fturn(EN_ALGO, -1); fa_cfg_save(); fa_cfg_load();
         if (fa_view != 0) { printf("screen view: KNOB\n"); return 1; }
+        fturn(EN_SELECT, 1);                              /* TEMPO: PRESET as it comes, a preset brings its tempo; LOCK, the song's stays */
+        if (fa_gl_row != FA_GL_TMP || tempo_lock) { printf("tempo row\n"); return 1; }
+        {   int32_t k0 = TSEL->p[P_E7] < 0 ? 0 : TSEL->p[P_E7], own;
+            uint8_t was[FG_SIZE];
+            fa_gl = 0; song.g[G_BPM] = 90; apply_preset_to(TSEL, 5); TSEL->p[P_E7] = 5; fframes(300); own = song.g[G_BPM];
+            if (own != (int32_t)fmini_bpm(fmini_patch[0])) { printf("PRESET: tempo %d, the preset's %u\n", (int)own, (unsigned)fmini_bpm(fmini_patch[0])); return 1; }
+            fa_gl = 1; fa_gl_row = FA_GL_TMP; fturn(EN_ALGO, 1); fframes(4);
+            if (!tempo_lock || fa_gl != 1) { printf("tempo LOCK\n"); return 1; }
+            fa_cfg_save(); tempo_lock = 0; fa_cfg_load();
+            if (!tempo_lock) { printf("tempo LOCK not kept\n"); return 1; }
+            fa_gl = 0; memcpy(was, fmini_patch[0], FG_SIZE);
+            fa_tp_n = 0; fa_tp_turn(77 - song.g[G_BPM]); song.g[G_BPM] = 77;
+            if (memcmp(was, fmini_patch[0], FG_SIZE) || TSEL->p[P_E7] == FMINI_OWN) { printf("LOCK: the tempo changed the preset\n"); return 1; }
+            for (i = 0; i < 30; i++) {
+                fa_preset(1); fframes(300);
+                if (song.g[G_BPM] != 77) { printf("LOCK: preset %d took the tempo to %d\n", TSEL->p[P_E7], song.g[G_BPM]); return 1; }
+            }
+            apply_preset_to(TSEL, 5); TSEL->p[P_E7] = 5; fframes(300);
+            fa_page = 3; fmg_cur[3] = 0; fturn(EN_ALGO, 1); fframes(4);
+            if (song.g[G_BPM] != 77) { printf("LOCK: an edit took the tempo to %d\n", song.g[G_BPM]); return 1; }
+            if (fa_save_slot(162, "LOCKED") != 0) { printf("LOCK: save\n"); return 1; }
+            fa_gl = 1; fa_gl_row = FA_GL_TMP; fturn(EN_ALGO, 1); fframes(4);
+            if (tempo_lock || song.g[G_BPM] != (int16_t)fmini_bpm(fmini_patch[0])) { printf("back to PRESET: %d\n", song.g[G_BPM]); return 1; }
+            fa_gl = 0; apply_preset_to(TSEL, 162); TSEL->p[P_E7] = 162; fframes(300);
+            if (song.g[G_BPM] != 77) { printf("a preset saved in LOCK has the tempo %d\n", song.g[G_BPM]); return 1; }
+            apply_preset_to(TSEL, (uint32_t)k0); TSEL->p[P_E7] = (int16_t)k0; fa_factory_extras(TSEL, (uint32_t)k0); fframes(1600); fa_pp_until = 0;   /* (the tests after this one set the clock back) */
+            fa_gl = 1; fa_gl_row = FA_GL_TMP;
+        }
         fturn(EN_SELECT, 1);
         if (fa_gl_row != FA_GL_FR) { printf("factory reset row\n"); return 1; }
         fturn(EN_SELECT, 1);
         if (fa_gl_row != FA_GL_SUP) { printf("support row\n"); return 1; }
         fturn(EN_SELECT, 1); fturn(EN_SELECT, 1);
-        if (fa_gl_row != 0) { printf("GLOBAL wraps at 8 (%d)\n", fa_gl_row); return 1; }
+        if (fa_gl_row != 0) { printf("GLOBAL wraps (%d)\n", fa_gl_row); return 1; }
         fa_gl = 1; fa_gl_row = FA_GL_FR; fturn(EN_ALGO, 1);
         if (fa_gl != 8 || fa_fr_yes) { printf("factory reset question opens on NO (%d)\n", fa_gl); return 1; }
         fturn(EN_ALGO, 1);
