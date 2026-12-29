@@ -14,8 +14,7 @@ toolchain setup.
 - When something ships, remind the owner of two things: the site is published by the "Installer" GitHub Actions workflow a few
   minutes after the push to `main`; and the GitHub Release (one per version, tag `vX.Y.Z`, the four `.fwsc`): try `gh release create` (it was refused with 403 in
   earlier sessions; if it is, the owner creates it by hand).
-- Commit trailers, on every commit (and the pull request footer from the session's reminder):
-  `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and `Claude-Session: <the session URL given in the system reminder>`.
+- Commits are authored by Ledix Plugins alone, with no co-author or session lines (owner's decision, 29 Dec 2026).
 - There is one branch, `main`: commit on it and `git push origin main` (run `git fetch origin` first: the owner sometimes edits
   files in the GitHub web interface). A stop hook refuses to end a session with unpushed commits.
 - Do not change the project when the owner only asks a question.
