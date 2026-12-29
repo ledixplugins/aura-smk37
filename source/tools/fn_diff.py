@@ -33,3 +33,35 @@ print("ONLY NEW:", " ".join(sorted(only_b)))
 if interest:
     bad = [n for n in diff + only_a if interest.search(n)]
     print("OF INTEREST THAT DIFFER:", bad)
+
+# The same comparison with what only moved taken out: a constant written as _data_load + offset (the image grew, so _data_load is
+# elsewhere: the shift is the commonest one), the address of a table, the number of a jump table, a call's distance, a filling nop.
+from collections import Counter
+KON = re.compile(r"<_data_load\+(0x[0-9A-Fa-f]+|\d+)>")
+votes = Counter()
+for n in diff:
+    if len(a[n]) == len(b[n]):
+        for p, q in zip(a[n], b[n]):
+            votes.update((int(u, 0) - int(v, 0)) & 0xFFFFFFFF for u, v in zip(KON.findall(p), KON.findall(q)))
+shift = votes.most_common(1)[0][0] if votes else 0
+
+def bare(lines, sh):
+    out = []
+    for t in lines:
+        t = KON.sub(lambda m: "<K%x>" % ((int(m.group(1), 0) + sh) & 0xFFFFFFFF), t)
+        t = re.sub(r"\.(GJTI[A-Z])\d+_", r".\1_", t)
+        t = re.sub(r"\bcall -?\d+", "call", t)
+        t = re.sub(r"(?<![\w.+-])(\d{8})(?!\d)", lambda m: "<ADDR>" if 0x2000000 <= int(m.group(1)) < 0x2100000 else m.group(1), t)
+        out.append(t)
+    while out and out[-1] == "nop":
+        out.pop()
+    return out
+
+code = [n for n in diff if any(re.match(r"(sp |r\d+ |\{|\[|if|goto|call|rts|b\[|h\[)", t) for t in a[n][:6])]
+real = [n for n in code if bare(a[n], 0) != bare(b[n], shift)]
+print(f"MOVED ONLY: {len(code) - len(real)} functions; tables and texts, not compared here: {len(diff) - len(code)}")
+print("CHANGED:", " ".join(sorted(real)))
+if interest:
+    bad = [n for n in real if interest.search(n)] + [n for n in only_a if interest.search(n) and not n.startswith(".GJTI")]
+    print("SOUND FUNCTIONS CHANGED:", bad if bad else "none")
+    sys.exit(1 if bad else 0)

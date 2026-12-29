@@ -1,13 +1,15 @@
 # Proof that a firmware change did not touch the sound: builds a baseline commit and the current one with the JieLi compiler and
-# compares the machine code function by function (source/tools/fn_diff.py). Runs when this file changes: set BASE to the last commit
-# whose sound is known good. The result is the end of the job's log. Nothing is published.
+# compares the machine code function by function (source/tools/fn_diff.py). Runs when this file changes, on any branch: set BASE to the
+# last commit whose sound is known good. The job fails if a function of the sound changed. The result is the end of its log, and the
+# package it built is in its artifact. Nothing is published.
 name: audio-proof
 on:
   push:
-    branches: [main]
     paths: ['.github/workflows/audio-proof.yml']
 env:
-  BASE: 5ab9f9d
+  BASE: v3.0.0
+  # what the audio interrupt runs (master_poll, which reads the MASTER knob, and fmini_set_patch, which loads a patch, are not in it)
+  SOUND: '^(fm_|fm4_|fm6_|fmini_(render|voice|filter|eng|osc|note|wave|block|range|max)|eng_|render|voice|filter|osc|dco|mix|ramp|isr|audio|dly_|cho_|rev_|spring|ins_|track_dist|master_out|perf_|pads_block|drums_(block|tick)|trk_note|mono_play|mod_|lfo_|arp_|seq_steps|usb_play|fm1_alnk0)'
 permissions:
   contents: read
 jobs:
@@ -33,5 +35,13 @@ jobs:
           for D in /tmp/base "$GITHUB_WORKSPACE"; do
             (cd $D/source && python3 tools/gen_synth_presets.py && BOARD=smk37 sh build.sh && ls -l build/felucca.dis)
           done
-          python3 source/tools/fn_diff.py /tmp/base/source/build/felucca.dis source/build/felucca.dis '^(fm_|fmini_(render|voice|filter|eng|osc)|eng_|render|voice|filter|osc|dco|mix|isr|audio)'
-          sha256sum /tmp/base/source/build/felucca.dis source/build/felucca.dis
+          mkdir out
+          cp source/build/synth-smk37-*.fwsc out/AURA-Keys-SMK37-Pro.fwsc
+          sha256sum /tmp/base/source/build/synth-smk37-*.fwsc out/*.fwsc
+          python3 source/tools/fn_diff.py /tmp/base/source/build/felucca.dis source/build/felucca.dis "$SOUND" | tee out/result.txt
+          test "${PIPESTATUS[0]}" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-proof
+          path: out/
