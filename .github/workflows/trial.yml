@@ -1,4 +1,4 @@
-# Leaves this branch's package on the branch trial-tap-tempo, to be tried on the keyboard. Not for main; publishes nothing.
+# (4) Leaves this branch's package on the branch trial-tap-tempo, to be tried on the keyboard. Not for main; publishes nothing.
 name: trial
 on:
   push:
