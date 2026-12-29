@@ -26,6 +26,7 @@ EN_S = {
     "note1": "Use Google Chrome or Edge on a computer. Connect the {K} with a USB data cable (Bluetooth cannot install) and close DAWs and the M-Vave updater.",
     "find": "Connect to the {K}", "dev0": "No {K} connected.", "s2t": "Firmware", "inc": "(included in this page ·",
     "other": "Another .fwsc file", "other_m": "(the AURA Keys firmware for the {M})", "choose": "Choose file", "fw0": "No file chosen.",
+    "note_new": "<b>New on the keyboard:</b> hold PATCH and turn K1 to change the volume of the current preset alone; hold PARA to tap the tempo on any screen.",
     "note_back": "To go back to the factory sound, use the official M-Vave updater (M-UPGRADE) with the {M} file from the M-Vave site.",
     "note_prev": "<b>Coming from another firmware?</b> The presets saved in the {K} and the knob settings go back to the AURA Keys defaults. Before installing, back up your presets in the editor of the firmware that is on the {K}. Updating from one AURA Keys version to another keeps your presets.",
     "hub_n": "On the keyboard screen the name you see is AURA <b>Keys</b>: it is the same firmware.",
