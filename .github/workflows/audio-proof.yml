@@ -1,11 +1,11 @@
 # Proof that a firmware change did not touch the sound: builds a baseline commit and the current one with the JieLi compiler and
-# compares the machine code function by function (source/tools/fn_diff.py). Runs when this file changes, on any branch: set BASE to the
+# compares the machine code function by function (source/tools/fn_diff.py). Runs when the firmware or this file changes, on any branch: set BASE to the
 # last commit whose sound is known good. The job fails if a function of the sound changed. The result is the end of its log, and the
 # package it built is in its artifact. Nothing is published.
 name: audio-proof
 on:
   push:
-    paths: ['.github/workflows/audio-proof.yml']
+    paths: ['.github/workflows/audio-proof.yml', 'source/firmware/**']
 env:
   BASE: v3.0.0
   # what the audio interrupt runs (master_poll, which reads the MASTER knob, and fmini_set_patch, which loads a patch, are not in it)

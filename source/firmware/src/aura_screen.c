@@ -231,10 +231,10 @@ static void ak_hint(int32_t y, const char *s) { ak_ctext(120, y, &AF_X, s, AK_MU
 #define AK_CS(a) ((int32_t)SINE[((uint32_t)(a) + 256u) & 1023u])
 static int32_t ak_ang(int32_t ratio) { return clamp(ratio, 0, 1000) * 768 / 1000 + 640; }    /* 0..1000 of the 270 degrees */
 /* the knob turned to ratio: its body with the ribs at that angle, the cap (dithered: the panel has 32 greys), the pointer */
-static void ak_knob(const dial_t *d, int32_t cx, int32_t cy, int32_t ratio)
+static void ak_knob_at(const dial_t *d, int32_t cx, int32_t cy, int32_t a)
 {
     static const uint8_t RIB[16] = {14, 14, 14, 14, 14, 14, 14, 26, 52, 66, 70, 70, 68, 62, 44, 22};
-    int32_t n = d->n, x, y, x0 = cx - d->c, y0 = cy - d->c, a = ak_ang(ratio), rot = (a * 3 >> 3) & 15, r = d->r, sn = AK_SN(a), cs = -AK_CS(a);
+    int32_t n = d->n, x, y, x0 = cx - d->c, y0 = cy - d->c, rot = (a * 3 >> 3) & 15, r = d->r, sn = AK_SN(a), cs = -AK_CS(a);
     uint16_t body[96];
     uint32_t i;
     if (ak_out(y0, y0 + n))
@@ -265,6 +265,7 @@ static void ak_knob(const dial_t *d, int32_t cx, int32_t cy, int32_t ratio)
     x = r == 40 ? 70 : 88;                                /* the pointer, from the cap's edge over the skirt */
     ak_line(cx * 16 + (sn * (r - 6) >> 11), cy * 16 + (cs * (r - 6) >> 11), cx * 16 + (sn * (d->c - 2) >> 11), cy * 16 + (cs * (d->c - 2) >> 11), x, AK_ORG);
 }
+static void ak_knob(const dial_t *d, int32_t cx, int32_t cy, int32_t ratio) { ak_knob_at(d, cx, cy, ak_ang(ratio)); }
 /* the scale round a knob: 0..10 with the short marks, or a selector's positions (st: n names, or 0 names). Lit up to the value; mid:
  * from the middle. saved: where the preset has it (-1 none), a small ring. r0: the marks' inner radius, k: their size in 1/16 */
 #define AK_MID 1u                                         /* lit from the middle */

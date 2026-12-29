@@ -1582,10 +1582,12 @@ static void fa_battery(int32_t xr, int32_t y)
 #if BOARD_SMK37
 /* the AURA PAD bank's screen: the pad's number and name, and the twelve tones with the one that sounds lit */
 static uint32_t fa_pad_level(void) { return bk_plev ? bk_plev - 1u : DRUMS_LEVEL; }
+/* the key that gave the tone sounding (-1: none), which is the one that stops it: under TRANSPOSE the tone itself is that many semitones away */
+static int32_t fa_pad_key(void) { return pads_tone < 0 ? -1 : ((int32_t)pads_tone - glo_transpose + 120) % 12; }
 static int fa_pad_tag(char *b)                            /* "PAD C#": the pad that sounds under another bank; 0 none */
 {
     static const char TN[12][3] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-    int32_t t = pads_tone;
+    int32_t t = fa_pad_key();
     if (t < 0)
         return 0;
     str_cpy(b, "PAD ", 5);
@@ -1596,7 +1598,7 @@ static void fa_pads_scene(void)
 {
     static const char TN[12][3] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
     const char *nm = AURA_PADS[bk_pad].name;
-    int32_t tone = pads_tone, i;
+    int32_t tone = fa_pad_key(), i;
     char b[24];
     fmt_int(b, (int32_t)bk_pad + 1);
     i = (int32_t)str_len(b);
@@ -1612,7 +1614,7 @@ static void fa_pads_scene(void)
         ak_stamp(AK_TONE, 33, x, y, c);
         ak_ctext(x, y - 5, &AF_M, TN[i], i == tone ? AK_WH : sharp ? AK_MU : AK_INK, c);
     }
-    ak_knob(&KNOB, 120, 128, tone >= 0 ? tone * 1000 / 11 : 0);
+    ak_knob_at(&KNOB, 120, 128, tone >= 0 ? tone * 1024 / 12 : ak_ang(0));   /* (it points at the tone that sounds) */
     if (tone >= 0) {
         ak_ctext(120, 113, &AF_L, TN[tone], AK_INK, AK_ALU);
         ak_ctext(120, 141, &AF_X, "PLAYING", AK_INK, AK_ALU);
@@ -1623,6 +1625,12 @@ static void fa_pads_scene(void)
     if (trk[0].p[P_MUTE]) {
         cv_rrect(8, 40, text_w(&AF_P, "MIDI ONLY") + 12, 16, -8, AK_ORG, AK_BG);
         ak_text(14, 44, &AF_P, "MIDI ONLY", AK_WH, AK_ORG);
+    }
+    if (glo_transpose) {                                  /* (the keys sound this far from their names: said here) */
+        ak_text(12, 199, &AF_X, "TRANSPOSE", AK_MU, AK_BG);
+        b[0] = glo_transpose > 0 ? '+' : '-';
+        fmt_int(b + 1, glo_transpose > 0 ? glo_transpose : -glo_transpose);
+        ak_text(12, 210, &AF_P, b, AK_ORG, AK_BG);
     }
     ak_text(12, 227, &AF_X, "< > SOUND    KEYS TONE", AK_MU, AK_BG);
     str_cpy(b, "LEVEL ", 7);
@@ -1658,11 +1666,84 @@ static int fa_dr_view(void)
     fa_dr_t = 0;
     return 1;
 }
+/* what is being played shows on the screen: the piece struck (a pad, MIDI, the sequence) turns orange, then keeps an orange edge while
+ * it fades. Only its cell is drawn again. The main loop looks at the pads' lights and at the sequence's place; the sound does not know */
+#define FA_DR_FULL 110u
+#define FA_DR_EDGE 280u
+#define FA_DR_X(k) (8 + (int32_t)((k) % 4u) * 57)
+#define FA_DR_Y(k) (54 + (int32_t)((k) / 8u) * 84 + (int32_t)((k) % 8u / 4u) * 33)
+static uint32_t fa_dr_at[SMK_NPAD] AURA_OWN;              /* when the piece of each place on the screen was struck; 0: no more */
+static uint32_t fa_dr_lt[SMK_NPAD] AURA_OWN;              /* the pad's light last seen */
+static uint8_t fa_dr_st[SMK_NPAD] AURA_OWN;               /* as drawn: 0 at rest, 1 struck, 2 its edge */
+static uint32_t fa_dr_pos AURA_OWN;
+static void fa_dr_poll(void)
+{
+    const track_t *t = &trk[0];
+    uint32_t k, b, pos = t->seq_pos;
+    for (k = 0; k < SMK_NPAD; k++) {
+        uint32_t l = drums_lit[k];
+        if (l && l != fa_dr_lt[k])
+            fa_dr_at[k] = l;
+        if (l)
+            fa_dr_lt[k] = l;
+    }
+    if (!song.playing)
+        pos = 0xFFFFFFFFu;
+    else if (pos < fa_dr_pos && pos < 0x7FFFFFFFu)        /* a step has begun (aura_drums.c drums_tick) */
+        for (k = 0, b = drums_pat[t->seq_idx % NSTEP]; b; k++, b >>= 1)
+            if (b & 1u)
+                fa_dr_at[(k / DKIT_NPC + DKIT_NKIT - bk_dkit) % DKIT_NKIT * DKIT_NPC + k % DKIT_NPC] = fm1_ms | 1u;
+    fa_dr_pos = pos;
+}
+static uint8_t fa_dr_now(uint32_t k)
+{
+    uint32_t dt = fm1_ms - fa_dr_at[k];
+    if (!fa_dr_at[k])
+        return 0;
+    if ((int32_t)dt >= (int32_t)FA_DR_EDGE) {
+        fa_dr_at[k] = 0;
+        return 0;
+    }
+    return (int32_t)dt < (int32_t)FA_DR_FULL ? 1u : 2u;
+}
+static void fa_dr_cell(uint32_t k, int32_t x, int32_t y)  /* place k (0..7 the upper row's kit), drawn at x, y */
+{
+    const char *nm = DKIT_PIECES[(bk_dkit + k / DKIT_NPC) % DKIT_NKIT * DKIT_NPC + k % DKIT_NPC].name;
+    const aafont_t *f = text_w(&AF_P, nm) <= 49 ? &AF_P : &AF_X;
+    int low = k >= DKIT_NPC;
+    uint8_t st = fa_dr_st[k];
+    uint16_t c = st == 1u ? AK_ORG : low ? AK_CARD : AK_ALU;
+    if (low || st)
+        cv_rrect(x, y, 53, 30, -7, st ? AK_ORG : c, AK_BG);
+    if (st == 2u)
+        cv_rrect(x + 2, y + 2, 49, 26, -5, c, AK_ORG);
+    if (!low && !st)
+        ak_alu(x, y, 53, 30, 7);
+    ak_ctext(x + 26, y + (30 - fa_cap_h(f)) / 2, f, nm, low || st == 1u ? AK_WH : AK_INK, c);
+}
+static void fa_dr_step(void)                              /* each frame nothing else has changed in: the places that did */
+{
+    uint32_t k, mono = ux.mono;
+    ux.mono = 0;
+    for (k = 0; k < SMK_NPAD; k++) {
+        uint8_t st = fa_dr_now(k);
+        if (st == fa_dr_st[k])
+            continue;
+        fa_dr_st[k] = st;
+        cv_begin(53, 30, AK_BG);
+        fa_dr_cell(k, 0, 0);
+        cv_blit((uint32_t)FA_DR_X(k), (uint32_t)FA_DR_Y(k));
+    }
+    ux.mono = mono;
+}
 static uint32_t fa_dr_level(void) { return bk_dlev ? bk_dlev - 1u : DRUMS_LEVEL; }
 static void fa_drums_scene(void)
 {
     char b[24];
     uint32_t r, i;
+    if (!cv_oy)                                           /* (the first half of the screen: both show the same moment) */
+        for (i = 0; i < SMK_NPAD; i++)
+            fa_dr_st[i] = fa_dr_now(i);
     ak_title("Drum Kit", 110);
     str_cpy(b, "LEVEL ", 7);
     fmt_int(b + 6, (int32_t)fa_dr_level());
@@ -1675,19 +1756,10 @@ static void fa_drums_scene(void)
     for (r = 0; r < 2u; r++) {
         uint32_t k = (bk_dkit + r) % DKIT_NKIT;
         int32_t y = 41 + (int32_t)r * 84;
-        uint16_t c = r ? AK_CARD : AK_ALU;
         ak_text(10, y, &AF_P, DKIT_KITS[k], AK_WH, AK_BG);
         ak_rtext(230, y + 1, &AF_X, r ? "PADS 9-16" : "PADS 1-8", AK_MU, AK_BG);
-        for (i = 0; i < DKIT_NPC; i++) {
-            const char *nm = DKIT_PIECES[k * DKIT_NPC + i].name;
-            const aafont_t *f = text_w(&AF_P, nm) <= 49 ? &AF_P : &AF_X;
-            int32_t x = 8 + (int32_t)(i % 4u) * 57, yy = y + 13 + (int32_t)(i / 4u) * 33;
-            if (r)
-                cv_rrect(x, yy, 53, 30, -7, c, AK_BG);
-            else
-                ak_alu(x, yy, 53, 30, 7);
-            ak_ctext(x + 26, yy + (30 - fa_cap_h(f)) / 2, f, nm, r ? AK_WH : AK_INK, c);
-        }
+        for (i = r * DKIT_NPC; i < (r + 1u) * DKIT_NPC; i++)
+            fa_dr_cell(i, FA_DR_X(i), FA_DR_Y(i));
     }
     ak_text(12, 210, &AF_X, "< > SWAP ROWS", AK_MU, AK_BG);
     ak_rtext(228, 210, &AF_X, "PATCH + < > LEVEL", AK_MU, AK_BG);
@@ -1975,6 +2047,12 @@ static void fa_draw(void)
             fa_about();
         else if (fa_msg_on() || fa_cpu_on() || fa_pop_on())
             ak_gs = 0;                                    /* (under a pop-up: its place at once, seen as the pop-up goes) */
+#if BOARD_SMK37
+        else if (fa_dr_view()) {
+            if (!fa_tf)
+                fa_dr_step();
+        }
+#endif
         else {
             mono = ux.mono;
             ux.mono = 0;
@@ -2692,6 +2770,7 @@ static void bk_say_bank(const char *a)                    /* a, and the name of 
     bk_say(a, t);
 }
 static uint8_t bk_pd, bk_done;                             /* PATCH is down; it has done its work (no tap, no hold) */
+static uint8_t bk_hint AURA_OWN;                           /* this press has said how the pad sounding is stopped */
 static uint8_t bk_tog AURA_OWN;                            /* this press has turned the banks mode on or off */
 /* PATCH held and K1 turned: the VOLUME of PRESET SETTINGS, one value a detent, in every bank; not under an open window (K1 does
  * nothing then). It is what this press of PATCH did: no next bank on release, no banks mode, and one it has just switched
@@ -2718,6 +2797,7 @@ static void fa_k1_level(void)
     fa_mv_until = (fm1_ms + 1200u) | 1u;
     fa_bp_until = 0;                                      /* (one pop-up at a time: the newest) */
 }
+static int fa_pad8(void) { return bk_pd && !bk_done && !pads_used && pads_tone >= 0 && !bk_pads(); }   /* pad 8 would stop the pad now */
 static void fa_bk_patch(uint32_t pressed)
 {
     static uint32_t t0;
@@ -2726,6 +2806,7 @@ static void fa_bk_patch(uint32_t pressed)
         bk_pd = 1;
         bk_done = 0;
         bk_tog = 0;
+        bk_hint = 0;
         t0 = fm1_ms;
         pads_used = 0;
     }
@@ -2745,6 +2826,12 @@ static void fa_bk_patch(uint32_t pressed)
             bk_say_bank("BANK");
         } else if (!bk_done && bk_on)
             fa_home();                                    /* (a pop-up is up: PATCH closes it, as with the mode off) */
+    } else if (fa_pad8() && !bk_hint && (uint32_t)(fm1_ms - t0) >= 250u) {   /* held, a pad sounding under the bank: what stops it */
+        char t[12];
+        bk_hint = 1;
+        (void)fa_pad_tag(t);
+        str_cpy(t + str_len(t), " ON", 4);
+        bk_say(t, "PAD 8: STOP");
     } else if (bk_pd && !bk_done && pads_used)
         bk_done = 1;                                      /* (a key has set the pad's tone: no tap, no hold) */
     else if (bk_pd && !bk_done && (uint32_t)(fm1_ms - t0) >= (pads_tone >= 0 && !bk_pads() ? 1500u : 500u)) {   /* held: the mode (a pad
@@ -2902,6 +2989,7 @@ static void fa_drums_sync(void)                            /* main loop, every p
     drums_kit = bk_dkit;
     drums_level = (uint8_t)fa_dr_level();
     drums_rec = on && fa_sq_rec;
+    fa_dr_poll();
     if (drums_new) {                                       /* the sequence's drums changed: kept when all is quiet */
         drums_new = 0;
         bk_store_later();
@@ -3524,6 +3612,8 @@ static void fa_leds(void)
         static const uint8_t Z[LED_BUF];                    /* (no DRUM-grid lanes, no SCALE LEDS on FMini-1) */
         smk_leds(nl, nb, nm, Z, Z);                         /* the 19 button LEDs (ui_input.c) */
         fa_smk_pads();                                      /* the pads: the picker or the SEQ's steps */
+        if (fa_pad8())                                      /* PATCH held over a pad that sounds: the one that stops it blinks */
+            fa_pad(7u, 0xFF9010u, (fm1_ms >> 7) & 1u ? 256u : 24u);
         fm1_led[SMK_BTN_FADER_BANK] = fa_fbank != 0u;       /* FADER BANK / KNOB BANK lit off their default (the owner's) */
         fm1_led[SMK_BTN_KNOB_BANK] = fa_kbank != FA_BANK_SCREEN;
     }
