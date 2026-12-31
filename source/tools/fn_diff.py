@@ -63,5 +63,9 @@ print(f"MOVED ONLY: {len(code) - len(real)} functions; tables and texts, not com
 print("CHANGED:", " ".join(sorted(real)))
 if interest:
     bad = [n for n in real if interest.search(n)] + [n for n in only_a if interest.search(n) and not n.startswith(".GJTI")]
+    import difflib
+    for n in bad:                                  # what changed in each, line by line
+        if n in b:
+            print("\n".join(["", n + ":"] + [l for l in difflib.unified_diff(bare(a[n], 0), bare(b[n], shift), "old", "new", lineterm="", n=1)][:60]))
     print("SOUND FUNCTIONS CHANGED:", bad if bad else "none")
     sys.exit(1 if bad else 0)
