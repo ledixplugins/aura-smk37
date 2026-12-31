@@ -1,0 +1,34 @@
+# (6) Leaves this branch's package on the branch trial-tap-tempo, to be tried on the keyboard. Not for main; publishes nothing.
+name: trial
+on:
+  push:
+    paths: ['.github/workflows/trial.yml']
+permissions:
+  contents: write
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.x' }
+      - name: Build
+        run: |
+          set -ex
+          python3 -m pip install -q Pillow fonttools
+          sh source/tools/get_toolchain.sh
+          for i in 1 2 3; do
+            git clone -q --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+              https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+            rm -rf ~/fw-AC79_AIoT_SDK; sleep 20
+          done
+          cd source && python3 tools/gen_synth_presets.py && BOARD=smk37 sh build.sh
+      - name: Leave the package on trial-tap-tempo
+        run: |
+          set -e
+          U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          git clone -q --depth 1 --branch trial-tap-tempo "$U" /tmp/tb
+          cp source/build/synth-smk37-3.0.0.fwsc /tmp/tb/AURA-Keys-TESTE.fwsc
+          cd /tmp/tb && git add . && git -c user.name="Ledix Plugins" -c user.email=359324699+ledixplugins@users.noreply.github.com commit -qm "Trial build of $GITHUB_SHA"
+          git push -q "$U" HEAD:refs/heads/trial-tap-tempo
