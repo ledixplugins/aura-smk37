@@ -215,7 +215,7 @@ int main(int argc, char **argv)
                 if (strlen(ENGINES[ENGI_FMINI]->presets[k].name) > 12u) { printf("preset %u: name too long\n", k); return 1; }
                 npoly += !ENGINES[ENGI_FMINI]->presets[k].mono;
             }
-            if (npoly != 0u) { printf("bank: %u poly patches\n", npoly); return 1; }   /* (AURA Keys: the 64 of the library, all mono) */
+            if (npoly != 1u || ENGINES[ENGI_FMINI]->presets[22].mono) { printf("bank: %u poly patches\n", npoly); return 1; }   /* (AURA Keys: of the 64 of the library only 022 ATMO PAD plays chords) */
             TSEL->p[P_VOICE] = V_MONO;
         }
     }
