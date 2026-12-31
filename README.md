@@ -1,6 +1,6 @@
 # AURA Synth for the M-Vave SMK-37 Pro
 
-<a href="https://ledixplugins.com.br/firmware/aura-keys/en/teste/?from=hub"><img src="docs/banner.png" width="100%" alt="AURA Synth, by Ledix Plugins: your SMK-37 Pro is now a synth. 28 sounds, endless pads and two drum kits, with no computer on stage"></a>
+<a href="https://ledixplugins.com.br/firmware/aura-keys/en/teste/?from=hub"><img src="docs/banner.png" width="100%" alt="AURA Synth, by Ledix Plugins: your SMK-37 Pro is now a synth. 64 sounds, endless pads and two drum kits, with no computer on stage"></a>
 
 ## [▶ Play it in your browser](https://ledixplugins.com.br/firmware/aura-keys/en/teste/?from=hub) · [Install it](https://ledixplugins.com.br/firmware/aura-keys/instalador/?from=hub)
 

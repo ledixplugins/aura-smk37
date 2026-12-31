@@ -1,5 +1,5 @@
 {
-  "what": "Turn your SMK-37 Pro into a stage synth: 28 ready-to-play sounds, 19 endless pads that keep going while you play on top, and two drum kits under your fingers. One big dial shows every move on the screen. Ladder filter, 12-voice poly, effects, arpeggiator, 64-step sequencer. No computer.",
+  "what": "Turn your SMK-37 Pro into a stage synth: 64 ready-to-play sounds, 19 endless pads that keep going while you play on top, and two drum kits under your fingers. One big dial shows every move on the screen. Ladder filter, 12-voice poly, effects, arpeggiator, 64-step sequencer. No computer.",
   "displayname": "AURA Synth",
   "author": "Ledix Plugins",
   "kinds": [
@@ -16,7 +16,7 @@
   "color": "#F86818",
   "sounds": "CC0: Versilian Studios VSCO-2 CE and VCSL by Sam Gossner",
   "smk37": {
-    "what": "Turn your SMK-37 Pro into a stage synth: 28 ready-to-play sounds, 19 endless pads that keep going while you play on top, and two drum kits under your fingers. One big dial shows every move on the screen. Ladder filter, 12-voice poly, effects, arpeggiator, 64-step sequencer. No computer.",
+    "what": "Turn your SMK-37 Pro into a stage synth: 64 ready-to-play sounds, 19 endless pads that keep going while you play on top, and two drum kits under your fingers. One big dial shows every move on the screen. Ladder filter, 12-voice poly, effects, arpeggiator, 64-step sequencer. No computer.",
     "image": "docs/card.png",
     "install": "https://ledixplugins.com.br/firmware/aura-keys/instalador/?from=hub",
     "guide": "https://ledixplugins.com.br/firmware/aura-keys/en/manual/?from=hub"
