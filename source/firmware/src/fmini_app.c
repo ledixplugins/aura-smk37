@@ -328,7 +328,7 @@ static void fa_restore_dialog(void)
         str_cpy(q, "PRESET ", 24);
         fa_slot_num(q + 7, fb_rs_k);
     } else if (fb_rs_k == FB_RS_ALL)
-        str_cpy(q, "28 FACTORY", 24);                   /* AURA Keys: 000..027 */
+        str_cpy(q, "64 FACTORY", 24);                   /* AURA Keys: 000..063 */
     if (fb_rs == FB_RS_OK) {                              /* accepted: the device is writing (a backup) or has reset */
         ak_ctext(120, 74, &AF_L, fb_rs_k == FB_NSLOT ? "RESTORING" : "RESETTING", AK_WH, AK_BG);
         ak_ctext(120, 112, &AF_M, q, AK_WH, AK_BG);
@@ -1402,7 +1402,7 @@ static int16_t fa_pp_pend = -1;                           /* < / > held: the slo
 #endif
 /* < / > held (AURA, the owner's): the longer the hold, the faster. held = ms since the press; *step = the slots one
  * repeat moves (always 1: no preset is skipped); returns the ms until the next repeat. Held 0.66 s .. 2 s: 10 a second;
- * from 2 s: 20 a second (the 28 factory presets in ~1.4 s). (unused: the FM-1 build, no < / >) */
+ * from 2 s: 20 a second (the 64 factory presets in ~3.2 s). (unused: the FM-1 build, no < / >) */
 static __attribute__((unused)) uint32_t fa_lr_rate(uint32_t held, int32_t *step)
 {
     *step = 1;

@@ -68,16 +68,26 @@ int main(void)
           !strcmp(fb_name[FMINI_NFACTORY], "INIT") && !strcmp(fb_name[FB_NSLOT - 1], "INIT"),
           "the RAM name list: the factory slots, then the empty ones (INIT)");
     /* AURA Keys: the list is the factory presets; a slot saved past them grows it, forgetting it shrinks it */
-    fbchk(FMINI_NFACTORY == 28u && fb_count() == 28u, "AURA Keys: 28 presets in the list");
+    fbchk(FMINI_NFACTORY == 64u && fb_count() == 64u, "AURA Keys: 64 presets in the list");
     {
         uint8_t r2[FB_SLOT];
-        uint32_t n2 = fb_factory_rec(3, r2);
-        fbchk(fb_write(28, r2, n2) == 0 && fb_count() == 29u, "AURA Keys: a preset saved in 028 makes 29");
-        fbchk(fb_write(40, r2, n2) == 0 && fb_count() == 41u, "AURA Keys: one saved in 040 makes the list run to 040");
-        fbchk(fb_forget(40) == 0 && fb_count() == 29u, "AURA Keys: forgotten, the list ends at 028 again");
-        fbchk(fb_forget(28) == 0 && fb_count() == 28u, "AURA Keys: and back to 28");
-        n2 = fb_factory_rec(30, r2);
-        fbchk(fb_write(30, r2, n2) == 0 && fb_count() == 28u, "AURA Keys: an empty INIT record saved is no preset");
+        uint32_t n2 = fb_factory_rec(3, r2), st;
+        fbchk(fb_write(64, r2, n2) == 0 && fb_count() == 65u, "AURA Keys: a preset saved in 064 makes 65");
+        fbchk(fb_write(76, r2, n2) == 0 && fb_count() == 77u, "AURA Keys: one saved in 076 makes the list run to 076");
+        fbchk(fb_forget(76) == 0 && fb_count() == 65u, "AURA Keys: forgotten, the list ends at 064 again");
+        fbchk(fb_forget(64) == 0 && fb_count() == 64u, "AURA Keys: and back to 64");
+        n2 = fb_factory_rec(70, r2);
+        fbchk(fb_write(70, r2, n2) == 0 && fb_count() == 64u, "AURA Keys: an empty INIT record saved is no preset");
+        fb_forget(70);
+        /* the presets added after the first 28: what the player had saved in their slots stays, and nothing is cleared */
+        st = fb_stamp();
+        fbchk(st == 0x997D0E1Bu, "AURA Keys: the bank's stamp is the one of the 28 presets (no saved preset is cleared by the update)");
+        n2 = fb_factory_rec(3, r2);
+        fbchk(fb_write(30, r2, n2) == 0 && fb_count() == 64u && !strcmp(fb_name[30], FMINI_PRESETS[3].name), "AURA Keys: a preset saved in 030 before them stays there");
+        fbchk(fb_forget(30) == 0 && !strcmp(fb_name[30], FMINI_PRESETS[30].name), "AURA Keys: forgotten, 030 is its factory preset");
+        n2 = fb_factory_rec(FB_NSLOT - 1u, r2);
+        fbchk(fb_write(30, r2, n2) == 0 && !strcmp(fb_name[30], FMINI_PRESETS[30].name) && fb_read(30, r2) == fb_factory_rec(30, rec) &&
+              !memcmp(r2, rec, fb_factory_rec(30, rec)), "AURA Keys: an old backup's empty slot in 030 hides no preset");
         fb_forget(30);
     }
 

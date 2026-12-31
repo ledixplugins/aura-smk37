@@ -91,6 +91,14 @@ static uint32_t fb_len(const uint8_t *rec)
     return i;
 }
 
+/* a record saved in a factory slot added later (FMINI_NSTAMP..: 028..063) that is the empty INIT one: what a backup of
+ * before them wrote there. It hides no preset: the slot reads its factory record */
+static int fb_was_empty(uint32_t k, const uint8_t *rec, uint32_t n)
+{
+    uint8_t f[FB_SLOT];
+    return k >= FMINI_NSTAMP && k < FMINI_NFACTORY && fb_factory_rec(FB_NSLOT - 1u, f) == n && memcmp(f, rec, n) == 0;
+}
+
 /* slot j's record from fb_obj_buf (an object read): its length, 0 when the slot was never saved or is damaged */
 static uint32_t fb_slot_from_buf(uint32_t j, uint8_t *rec)
 {
@@ -168,11 +176,11 @@ static uint32_t fb_read(uint32_t k, uint8_t *rec)
 #if FELUCCA_FLASH
     if (k < FB_NSLOT && fb_obj_read(k / FB_PER_OBJ)) {
         uint32_t n = fb_slot_from_buf(k % FB_PER_OBJ, rec);
-        if (n)
+        if (n && !fb_was_empty(k, rec, n))
             return n;
     }
 #else
-    if (k < FB_NSLOT && fb_host_n[k]) {
+    if (k < FB_NSLOT && fb_host_n[k] && !fb_was_empty(k, fb_host[k], fb_host_n[k])) {
         memcpy(rec, fb_host[k], fb_host_n[k]);
         return fb_host_n[k];
     }
@@ -231,7 +239,11 @@ static int fb_write(uint32_t k, const uint8_t *rec, uint32_t n)
         dst[i] = i < n ? rec[i] : 0;
     if (st_save(OBJ_PRESET0 + o, fb_obj_buf, FB_PAYLOAD) != 0)
         return -1;
-    fb_slot_init(k, rec, n);                    /* the list and the preset now show the saved slot */
+    if (fb_was_empty(k, rec, n)) {              /* (an old backup's empty slot: the factory preset shows) */
+        uint8_t f[FB_SLOT];
+        fb_slot_init(k, f, fb_factory_rec(k, f));
+    } else
+        fb_slot_init(k, rec, n);                /* the list and the preset now show the saved slot */
     return 0;
 }
 #else
@@ -242,7 +254,11 @@ static int fb_write(uint32_t k, const uint8_t *rec, uint32_t n)
         return -1;
     memcpy(fb_host[k], rec, n);
     fb_host_n[k] = (uint8_t)n;
-    fb_slot_init(k, rec, n);
+    if (fb_was_empty(k, rec, n)) {
+        uint8_t f[FB_SLOT];
+        fb_slot_init(k, f, fb_factory_rec(k, f));
+    } else
+        fb_slot_init(k, rec, n);
     return 0;
 }
 #endif
@@ -255,9 +271,9 @@ static uint32_t fb_stamp(void)
     uint32_t h = 2166136261u, i, k;
     if (fb_stamp_v)
         return fb_stamp_v;
-    for (i = 0; i < FMINI_NFACTORY * FG_SIZE; i++)
+    for (i = 0; i < FMINI_NSTAMP * FG_SIZE; i++)        /* (000..027 alone: the patches added later clear nothing) */
         h = (h ^ ((const uint8_t *)FMINI_FACTORY)[i]) * 16777619u;
-    for (k = 0; k < FMINI_NFACTORY; k++)                /* AURA Keys: the names as they were stamped (FMINI_STAMP_NAMES): */
+    for (k = 0; k < FMINI_NSTAMP; k++)                  /* AURA Keys: the names as they were stamped (FMINI_STAMP_NAMES): */
         for (i = 0; FMINI_STAMP_NAMES[k][i]; i++)       /* renaming a preset keeps what the keyboard saved */
             h = (h ^ (uint8_t)FMINI_STAMP_NAMES[k][i]) * 16777619u;
     fb_stamp_v = h | 1u;
@@ -304,7 +320,7 @@ static void fb_boot(void)
             if (k >= FB_NSLOT)
                 break;
             n = fb_slot_from_buf(j, rec);
-            if (!n)
+            if (!n || fb_was_empty(k, rec, n))
                 n = fb_factory_rec(k, rec);     /* never saved, or damaged: the factory's record */
             fb_slot_init(k, rec, n);
         }

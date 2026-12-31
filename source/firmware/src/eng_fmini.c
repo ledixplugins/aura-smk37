@@ -22,8 +22,10 @@
 #define FMINI_POLY 4
 #endif
 #define FG_SIZE 32u
-#define FMINI_NFACTORY 28u                /* AURA Keys: the factory patches, 000..027 (eng_fmini_presets.h, tools/synth_library.json);
-                                          * the slots stay 200 (028..199 empty: INIT until a preset is saved there) */
+#define FMINI_NFACTORY 64u                /* AURA Keys: the factory patches, 000..063 (eng_fmini_presets.h, tools/synth_library.json);
+                                          * the slots stay 200 (064..199 empty: INIT until a preset is saved there) */
+#define FMINI_NSTAMP 28u                  /* the ones the bank's stamp hashes (fmini_bank.c fb_stamp): the first bank, 000..027. A
+                                          * patch added after them changes no stamp, so it clears no saved preset and no backup */
 #define FMINI_NSLOT 200u                  /* the slots (0..199 factory: fmini_bank.c) */
 #define FMINI_OWN FMINI_NSLOT
 #define FMINI_PACKED 128u          /* the slot of an FM6 patch in a project / a user preset (eng_fm6.c) */
